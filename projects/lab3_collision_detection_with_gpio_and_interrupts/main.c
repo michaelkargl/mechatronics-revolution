@@ -36,8 +36,9 @@
 
 /* Define macros and function prototypes if needed */
 bool is_button_pressed(uint_fast8_t port, uint_fast16_t pin);
-void toggle_led(uint_fast8_t port, uint_fast16_t pin, bool state);
+bool toggle_led(uint_fast8_t port, uint_fast16_t pin, bool state);
 void switch_debounce();
+static bool is_led_turned_on(uint_fast8_t port, uint_fast16_t pin);
 
 /** @brief Initialize GPIOs for PushButtons (S1 and S2 switches) */
 void initialize_pushbuttons();
@@ -73,17 +74,18 @@ void main(void)
 
     /* Grading macro for after initializing all the GPIOs and peripherals */
     MACRO_LAB3_INIT();
+
+    bool current_led_state = is_led_turned_on(LED_RED_PORT, LED_RED_PIN);
     while(1)
     {
-        bool s1_pressed = is_button_pressed(SWITCH_S1_PORT, SWITCH_S1_PIN);
-        bool s2_pressed = is_button_pressed(SWITCH_S2_PORT, SWITCH_S2_PIN);
+        bool desired_led_state = is_button_pressed(SWITCH_S1_PORT, SWITCH_S1_PIN) || is_button_pressed(SWITCH_S2_PORT, SWITCH_S2_PIN);
+        if (current_led_state != desired_led_state) {
 
-        /* Design a Polling process to detect PushButtons press and turn on or off LED1 accordingly */
-        toggle_led(LED_RED_PORT, LED_RED_PIN, s1_pressed);
-        //toggle_led(LED_RED_PORT, LED_RED_PIN, s2_pressed);
-
-             /* Grading macro called right after turning ON LED1 */
-            MACRO_LAB3_EVENT();
+            if(current_led_state = toggle_led(LED_RED_PORT, LED_RED_PIN, desired_led_state)) {
+                /* Grading macro called right after turning ON LED1 */
+                MACRO_LAB3_EVENT();
+            }
+        }
     }
 }
 
@@ -99,7 +101,6 @@ void PORT4_IRQHandler(void)
         MACRO_LAB3_EVENT();
 
     /* Clear the PORT4 interrupt flag */
-
 }
 
 void initialize_pushbuttons() {
@@ -110,11 +111,14 @@ void initialize_pushbuttons() {
 
 void initialize_rgb_leds() {
     printf("Initializing GPIOs for LED2 (rgb).\n");
-    /// Initialize GPIOs P1.0 for LED1
+
+    /// Initialize GPIOs P2.0, P2.1 and P2.2 for LED2
 }
 void initialize_red_led() {
     printf("Initializing GPIOs for LED1 (red).\n");
-    /// Initialize GPIOs P2.0, P2.1 and P2.2 for LED2
+    MAP_GPIO_setAsOutputPin(LED_RED_PORT, LED_RED_PIN);
+
+    toggle_led(LED_RED_PORT, LED_RED_PIN, false);
 }
 void initialize_bump_sensors() {
     printf("Initializing GPIOs for bump sensors.\n");
@@ -127,11 +131,12 @@ void enable_bump_sensor_interrupts() {
 }
 
 void switch_debounce() {
+    // TODO: Replace with better way of debouncing
     int i;
     for (i=0; i<10000; i++);
 }
 
-bool is_led_turned_on(uint_fast8_t port, uint_fast16_t pin) {
+static bool is_led_turned_on(uint_fast8_t port, uint_fast16_t pin) {
     return MAP_GPIO_getInputPinValue(port, pin) == GPIO_INPUT_PIN_HIGH;
 }
 
@@ -141,12 +146,13 @@ bool is_button_pressed(uint_fast8_t port, uint_fast16_t pin) {
     switch_debounce();
 }
 
-void toggle_led(uint_fast8_t port, uint_fast16_t pin, bool state) {
-    printf("Toggling P%i.%i to %i  ", port, pin, state);
+bool toggle_led(uint_fast8_t port, uint_fast16_t pin, bool state) {
     if (state) {
         MAP_GPIO_setOutputHighOnPin(port, pin);
     } else {
         MAP_GPIO_setOutputLowOnPin(port, pin);
     }
+
+    return state;
 }
 
