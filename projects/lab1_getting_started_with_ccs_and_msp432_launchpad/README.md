@@ -4,4 +4,4 @@ Lab1 deals with getting to know the Code Composer IDE and getting familiar with 
 
 Instead of filming the actual MCU, I recorded the actual energy consumption.
 
-![](./Resources/images/recording-energytrace.gif)
+![](./Resources/images/demo.gif)
