@@ -116,6 +116,9 @@ void main(void)
 /* Interrupt Service Routine for PORT4 to handle Bump Sensors */
 void PORT4_IRQHandler(void)
 {
+    // TODO: This was just a playground for testing out interrupts => redo
+    // TODO: Call grading macro at the right time
+
     /* Check the interrupt status */
     uint32_t status = MAP_GPIO_getEnabledInterruptStatus(SWITCH_BUMPER_PORT);
     printf("Interrupt PORT4_IRQHandler received with status %i\n", status);
