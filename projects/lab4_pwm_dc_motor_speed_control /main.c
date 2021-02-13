@@ -13,6 +13,10 @@
 /* Include header files */
 #include "driverlib.h"
 #include "mechrev.h"
+#include "pins.h"
+
+/* Macros */
+
 
 /* Define macros and function prototypes if needed */
 
