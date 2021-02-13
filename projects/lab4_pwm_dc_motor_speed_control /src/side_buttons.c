@@ -1,3 +1,4 @@
+#include "stdio.h"
 #include "side_buttons.h"
 #include "pins.h"
 #include "driverlib.h"

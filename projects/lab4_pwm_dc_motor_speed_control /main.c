@@ -14,9 +14,9 @@
 #include "driverlib.h"
 #include "mechrev.h"
 #include "pins.h"
+#include "side_buttons.h"
 
 /* Macros */
-
 
 /* Define macros and function prototypes if needed */
 
@@ -35,6 +35,7 @@ void main(void)
     mechrev_setup();
 
     /* Initialize GPIOs P1.1 and P1.4 for PushButtons (S1 and S2 switches) */
+    initialize_sidebuttons();
 
     /* Initialize GPIOs P1.6 and P1.7 for Motor Driver IC Enable Pins */
 
@@ -49,6 +50,13 @@ void main(void)
 
     while(1)
     {
+        if (is_switch_high(SWITCH_LEFT_PORT, SWITCH_LEFT_PIN)) {
+            printf("Switch left is high");
+        }
+        if (is_switch_low(SWITCH_LEFT_PORT, SWITCH_LEFT_PIN)) {
+            printf("Switch left is low");
+        }
+
         /* Design a Polling process to detect PushButtons press and adjust the PWM duty cycles accordingly */
 
             /* Note: Call the event grading macro after changing PWMs */
