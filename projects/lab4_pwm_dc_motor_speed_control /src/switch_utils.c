@@ -1,5 +1,6 @@
 #include "switch_utils.h"
 #include "pins.h"
+#include "driverlib.h"
 
 
 // TODO: There are better ways of debouncing. This code was provided by the course, so

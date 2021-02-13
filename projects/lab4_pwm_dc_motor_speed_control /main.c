@@ -11,10 +11,13 @@
 *******************************************************************************/
 
 /* Include header files */
+#include "stdio.h"
 #include "driverlib.h"
 #include "mechrev.h"
 #include "pins.h"
 #include "side_buttons.h"
+#include "bumpers.h"
+#include "switch_utils.h"
 
 /* Macros */
 
@@ -36,6 +39,7 @@ void main(void)
 
     /* Initialize GPIOs P1.1 and P1.4 for PushButtons (S1 and S2 switches) */
     initialize_sidebuttons();
+    initialize_bumpers();
 
     /* Initialize GPIOs P1.6 and P1.7 for Motor Driver IC Enable Pins */
 
@@ -50,12 +54,27 @@ void main(void)
 
     while(1)
     {
+
+        printf("| ");
         if (is_switch_high(SWITCH_LEFT_PORT, SWITCH_LEFT_PIN)) {
-            printf("Switch left is high");
+            printf("1");
         }
         if (is_switch_low(SWITCH_LEFT_PORT, SWITCH_LEFT_PIN)) {
-            printf("Switch left is low");
+            printf("0");
         }
+        if (is_switch_high(SWITCH_BUMPER_PORT, SWITCH_BUMPER5)) {
+            printf("1");
+        }
+        if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER5)) {
+            printf("0");
+        }
+        if (is_switch_high(SWITCH_BUMPER_PORT, SWITCH_BUMPER4)) {
+            printf("1");
+        }
+        if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER4)) {
+            printf("0");
+        }
+        printf(" | ");
 
         /* Design a Polling process to detect PushButtons press and adjust the PWM duty cycles accordingly */
 
