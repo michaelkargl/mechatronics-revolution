@@ -18,6 +18,7 @@
 #include "side_buttons.h"
 #include "bumpers.h"
 #include "switch_utils.h"
+#include "motor.h"
 
 /* Macros */
 
@@ -37,15 +38,10 @@ void main(void)
     /* Call the mechrev_setup function included in the mechrev.h header file */
     mechrev_setup();
 
-    /* Initialize GPIOs P1.1 and P1.4 for PushButtons (S1 and S2 switches) */
+    /* Setup environment */
     initialize_sidebuttons();
     initialize_bumpers();
-
-    /* Initialize GPIOs P1.6 and P1.7 for Motor Driver IC Enable Pins */
-
-    /* Initialize GPIOs P2.4, P2.5, P2.6 and P2.7 for PWM functionality  */
-
-    /* Initialize Timer A0 to generate PWM signals */
+    initialize_motor();
 
     /* Declare local variables if needed */
 
