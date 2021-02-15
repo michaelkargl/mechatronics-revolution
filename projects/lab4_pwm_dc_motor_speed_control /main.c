@@ -51,24 +51,23 @@ void main(void)
     while(1)
     {
 
-        printf("| ");
-        if (is_switch_high(SWITCH_LEFT_PORT, SWITCH_LEFT_PIN)) {
+        printf("| S1:");
+        if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER5)) {
+            turn_right_motor(FORWARD);
             printf("1");
-        }
-        if (is_switch_low(SWITCH_LEFT_PORT, SWITCH_LEFT_PIN)) {
-            printf("0");
         }
         if (is_switch_high(SWITCH_BUMPER_PORT, SWITCH_BUMPER5)) {
-            printf("1");
-        }
-        if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER5)) {
+            stop_left_motor();
             printf("0");
+        }
+        printf(" S2:")
+        if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER4)) {
+            turn_right_motor(BACKWARD);
+            printf("1");
         }
         if (is_switch_high(SWITCH_BUMPER_PORT, SWITCH_BUMPER4)) {
-            printf("1");
-        }
-        if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER4)) {
             printf("0");
+            stop_right_motor();
         }
         printf(" | ");
 
