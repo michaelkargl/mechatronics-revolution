@@ -3,6 +3,7 @@
 #include "driverlib.h"
 
 void initialize_bumpers() {
+    printf("Initializing bumpers...");
     uint_fast16_t bumper_pins = SWITCH_BUMPERS_RED 
                               | SWITCH_BUMPERS_GREEN 
                               | SWITCH_BUMPERS_BLUE;
