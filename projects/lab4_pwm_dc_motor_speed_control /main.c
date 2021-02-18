@@ -60,7 +60,7 @@ void main(void)
             stop_left_motor();
             printf("0");
         }
-        printf(" S2:")
+        printf(" S2:");
         if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER4)) {
             turn_right_motor(BACKWARD);
             printf("1");

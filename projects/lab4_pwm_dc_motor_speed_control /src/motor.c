@@ -3,6 +3,8 @@
 #include "pins.h"
 #include "driverlib.h"
 
+static Timer_A_PWMConfig timer_config;
+
 /* Initialize GPIOs P1.6 and P1.7 for Motor Driver IC Enable Pins */
 static void enable_motor_channels() {
     printf("  Enabling motor channels\n");
@@ -14,18 +16,33 @@ static void enable_motor_channels() {
 
     GPIO_setOutputHighOnPin(PORT_MOTOR_LEFT_ENABLE, PIN_MOTOR_LEFT_ENABLE);
     GPIO_setOutputHighOnPin(PORT_MOTOR_RIGHT_ENABLE, PIN_MOTOR_RIGHT_ENABLE);
+}
 
+
+static uint_fast16_t calculate_duty_cycle(Timer_A_PWMConfig* config, int8_t percent) {
+    return (config->timerPeriod / 100) * percent;
 }
 
 /* Initialize Timer A0 to generate PWM signals */
 static void setup_pwm_timer() {
     printf("  Setting up PWM Timer\n");
+
+    timer_config.clockSource = TIMER_A_CLOCKSOURCE_SMCLK; // Sub-master clock source
+    timer_config.clockSourceDivider = TIMER_A_CLOCKSOURCE_DIVIDER_1;
+    timer_config.timerPeriod = 10000;   // ticks
+    timer_config.compareRegister = TIMER_A_CAPTURECOMPARE_REGISTER_3;
+    timer_config.compareOutputMode = TIMER_A_OUTPUTMODE_RESET_SET;
+
+    timer_config.dutyCycle = calculate_duty_cycle(&timer_config, 0);
+
+    // Configure pin to PWM mode
+    GPIO_setAsPeripheralModuleFunctionOutputPin(
+            GPIO_PORT_P6,
+            GPIO_PIN6,
+            GPIO_PRIMARY_MODULE_FUNCTION);
+    Timer_A_generatePWM(TIMER_A2_BASE, &timer_config);
 }
 
-/* Initialize GPIOs P2.4, P2.5, P2.6 and P2.7 for PWM functionality  */
-static void setup_driver_channel_pins() {
-    printf("  Setting up driver channel pins\n");
-}
 
 static void turn_motor(
         const enum motor_direction direction,
@@ -89,6 +106,4 @@ void initialize_motor() {
     stop_motors();   // make sure that the motor is off
 
     setup_pwm_timer();
-    setup_driver_channel_pins();
-
 }
