@@ -53,21 +53,22 @@ void main(void)
 
         printf("| S1:");
         if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER5)) {
-            turn_right_motor(FORWARD);
+            turn_motor(BRUSHED_DC_RIGHT, FORWARD, 20);
+            set_motor_speed(100);
             printf("1");
         }
         if (is_switch_high(SWITCH_BUMPER_PORT, SWITCH_BUMPER5)) {
-            stop_left_motor();
+            stop_motor(BRUSHED_DC_RIGHT);
             printf("0");
         }
         printf(" S2:");
         if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER4)) {
-            turn_right_motor(BACKWARD);
+            turn_motor(BRUSHED_DC_RIGHT, BACKWARD, 20);
             printf("1");
         }
         if (is_switch_high(SWITCH_BUMPER_PORT, SWITCH_BUMPER4)) {
             printf("0");
-            stop_right_motor();
+            stop_motor(BRUSHED_DC_RIGHT);
         }
         printf(" | ");
 

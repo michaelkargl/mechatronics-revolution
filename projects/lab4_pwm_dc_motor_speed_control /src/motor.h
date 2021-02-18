@@ -1,21 +1,22 @@
 #ifndef SRC_MOTOR_H_
 #define SRC_MOTOR_H_
 
+#include "driverlib.h"
+
 enum motor_direction {
     NONE = 0,
     FORWARD = 1,
     BACKWARD = 2
 };
 
+enum motor {
+    BRUSHED_DC_LEFT = 1,
+    BRUSHED_DC_RIGHT = 2
+};
 
 void initialize_motor();
 
-void turn_motors(enum motor_direction direction);
-void turn_left_motor(enum motor_direction direction);
-void turn_right_motor(enum motor_direction direction);
-
-void stop_left_motor();
-void stop_right_motor();
-void stop_motors();
+void turn_motor(enum motor motor, enum motor_direction direction, int_fast8_t speed_percent);
+void stop_motor(enum motor motor);
 
 #endif /* SRC_MOTOR_H_ */
