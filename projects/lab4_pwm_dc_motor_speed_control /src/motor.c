@@ -79,6 +79,7 @@ static void _turn_motor(
 }
 
 void turn_motor(enum motor motor, enum motor_direction direction, int_fast8_t speed_percent) {
+    speed_percent = speed_percent <= 100 ? speed_percent : 100;
     switch(motor) {
         case BRUSHED_DC_LEFT: {
             _turn_motor(motor, direction, PORT_MOTOR_LEFT_OUTPUT, PIN_MOTOR_LEFT_OUTPUT1, PIN_MOTOR_LEFT_OUTPUT2, speed_percent);

@@ -48,13 +48,14 @@ void main(void)
     /* Call the initialization grading macro */
     MACRO_LAB4_INIT();
 
+    int_fast8_t speed_percent = 0;
     while(1)
     {
 
         printf("| S1:");
         if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER5)) {
-            turn_motor(BRUSHED_DC_RIGHT, FORWARD, 20);
-            set_motor_speed(100);
+            speed_percent = (speed_percent + 1) % 100;
+            turn_motor(BRUSHED_DC_RIGHT, FORWARD, speed_percent);
             printf("1");
         }
         if (is_switch_high(SWITCH_BUMPER_PORT, SWITCH_BUMPER5)) {
@@ -63,7 +64,8 @@ void main(void)
         }
         printf(" S2:");
         if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER4)) {
-            turn_motor(BRUSHED_DC_RIGHT, BACKWARD, 20);
+            speed_percent = (speed_percent + 1) % 100;
+            turn_motor(BRUSHED_DC_RIGHT, BACKWARD, speed_percent);
             printf("1");
         }
         if (is_switch_high(SWITCH_BUMPER_PORT, SWITCH_BUMPER4)) {
