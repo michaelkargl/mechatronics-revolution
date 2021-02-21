@@ -49,14 +49,20 @@ static uint_fast16_t _calculate_duty_cycle(Timer_A_PWMConfig* config, int8_t per
     return (config->timerPeriod / 100) * percent;
 }
 
+static bool turn_motor_left(const int_fast8_t speed_percent) {
+    TA0CCR1 = _calculate_duty_cycle(&_timer_config_motor_left1, speed_percent);
+    TA0CCR2 = _calculate_duty_cycle(&_timer_config_motor_left2, speed_percent);
+}
+
+static bool turn_motor_right(const int_fast8_t speed_percent) {
+    TA0CCR3 = _calculate_duty_cycle(&_timer_config_motor_right1, speed_percent);
+    TA0CCR4 = _calculate_duty_cycle(&_timer_config_motor_right2, speed_percent);
+}
 
 void set_motor_speed(const int_fast8_t speed_percent) {
-    uint_fast16_t duty = _calculate_duty_cycle(&_timer_config_motor_left1, speed_percent);
-    TA0CCR1 = duty;
-    TA0CCR2 = duty;
-
-    TA0CCR3 = duty;
-    TA0CCR4 = duty;
+    turn_motor_left(speed_percent);
+    turn_motor_right(speed_percent);
+    
 }
 
 
