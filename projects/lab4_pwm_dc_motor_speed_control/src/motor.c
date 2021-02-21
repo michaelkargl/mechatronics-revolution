@@ -3,7 +3,62 @@
 #include "pins.h"
 #include "driverlib.h"
 
-static Timer_A_PWMConfig _timer_config;
+static Timer_A_PWMConfig _timer_config_motor_left1;
+static Timer_A_PWMConfig _timer_config_motor_left2;
+static Timer_A_PWMConfig _timer_config_motor_right1;
+static Timer_A_PWMConfig _timer_config_motor_right2;
+
+
+static void _configure_pwm_timer(
+    Timer_A_PWMConfig* pwm_config,
+    const uint_fast16_t capture_compare_register
+) {
+    pwm_config->clockSource = TIMER_A_CLOCKSOURCE_SMCLK,
+    pwm_config->clockSourceDivider = TIMER_A_CLOCKSOURCE_DIVIDER_1;
+    pwm_config->timerPeriod = 10000;   // ticks
+    pwm_config->compareRegister = capture_compare_register;
+    pwm_config->compareOutputMode = TIMER_A_OUTPUTMODE_RESET_SET;
+    pwm_config->dutyCycle = 0;
+}
+
+
+
+/* Initialize Timer A0 to generate PWM signals */
+static void _setup_pwm_timer() {
+    printf("  Setting up PWM Timer\n");
+
+    _configure_pwm_timer(&_timer_config_motor_left1, TIMER_A_CAPTURECOMPARE_REGISTER_1);
+    _configure_pwm_timer(&_timer_config_motor_left2, TIMER_A_CAPTURECOMPARE_REGISTER_2);
+    _configure_pwm_timer(&_timer_config_motor_right1, TIMER_A_CAPTURECOMPARE_REGISTER_3);
+    _configure_pwm_timer(&_timer_config_motor_right2, TIMER_A_CAPTURECOMPARE_REGISTER_4);
+
+    // Configure pin to PWM mode - P2.4 => TA0.1
+    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN4, GPIO_PRIMARY_MODULE_FUNCTION);
+    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN5, GPIO_PRIMARY_MODULE_FUNCTION);
+    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN6, GPIO_PRIMARY_MODULE_FUNCTION);
+    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN7, GPIO_PRIMARY_MODULE_FUNCTION);
+
+    Timer_A_generatePWM(TIMER_A0_BASE, &_timer_config_motor_left1);
+    Timer_A_generatePWM(TIMER_A0_BASE, &_timer_config_motor_left2);
+    Timer_A_generatePWM(TIMER_A0_BASE, &_timer_config_motor_right1);
+    Timer_A_generatePWM(TIMER_A0_BASE, &_timer_config_motor_right2);
+}
+
+
+static uint_fast16_t _calculate_duty_cycle(Timer_A_PWMConfig* config, int8_t percent) {
+    return (config->timerPeriod / 100) * percent;
+}
+
+
+void set_motor_speed(const int_fast8_t speed_percent) {
+    uint_fast16_t duty = _calculate_duty_cycle(&_timer_config_motor_left1, speed_percent);
+    TA0CCR1 = duty;
+    TA0CCR2 = duty;
+
+    TA0CCR3 = duty;
+    TA0CCR4 = duty;
+}
+
 
 /* Initialize GPIOs P1.6 and P1.7 for Motor Driver IC Enable Pins */
 static void _enable_motor_channels() {
@@ -18,34 +73,6 @@ static void _enable_motor_channels() {
     GPIO_setOutputHighOnPin(PORT_MOTOR_RIGHT_ENABLE, PIN_MOTOR_RIGHT_ENABLE);
 }
 
-static uint_fast16_t _calculate_duty_cycle(Timer_A_PWMConfig* config, int8_t percent) {
-    return (config->timerPeriod / 100) * percent;
-}
-
-void set_motor_speed(const int_fast8_t speed_percent) {
-    TA0CCR1 = _calculate_duty_cycle(&_timer_config, speed_percent);
-}
-
-/* Initialize Timer A0 to generate PWM signals */
-static void _setup_pwm_timer() {
-    printf("  Setting up PWM Timer\n");
-
-    _timer_config.clockSource = TIMER_A_CLOCKSOURCE_SMCLK; // Sub-master clock source
-    _timer_config.clockSourceDivider = TIMER_A_CLOCKSOURCE_DIVIDER_1;
-    _timer_config.timerPeriod = 10000;   // ticks
-    _timer_config.compareRegister = TIMER_A_CAPTURECOMPARE_REGISTER_1;
-    _timer_config.compareOutputMode = TIMER_A_OUTPUTMODE_RESET_SET;
-
-    _timer_config.dutyCycle = _calculate_duty_cycle(&_timer_config, 0);
-
-    // Configure pin to PWM mode - P2.4 => TA0.1
-    GPIO_setAsPeripheralModuleFunctionOutputPin(
-            GPIO_PORT_P2,
-            GPIO_PIN4,
-            GPIO_PRIMARY_MODULE_FUNCTION);
-
-    Timer_A_generatePWM(TIMER_A0_BASE, &_timer_config);
-}
 
 static void _turn_motor(
         const enum motor motor,
