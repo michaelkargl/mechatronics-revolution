@@ -86,6 +86,7 @@ static bool _turn_motor_right(const enum motor_direction direction, const int_fa
 }
 
 void set_motor_speed(const enum motor_direction direction, const int_fast8_t speed_percent) {
+    printf(" Setting speed %i in direction %i\n", speed_percent, direction);
     _turn_motor_left(direction, speed_percent);
     _turn_motor_right(direction, speed_percent);
 }

@@ -27,11 +27,20 @@
 /* Define configuration structs if needed */
 
 /* Declare global variables if needed */
+static uint_fast8_t speed_steps_percent[] = { 33, 66, 100 };
+static uint_fast8_t current_speed_step;
+static uint_fast8_t current_speed_percent;
 
 
 static void _delay(int ticks) {
     int i = 0;
     for (i = 0; i < 5000; i++);
+}
+
+static void _next_speed_step() {
+    int step_count = sizeof(speed_steps_percent) / sizeof(speed_steps_percent[0]);
+    current_speed_step = (current_speed_step + 1) % step_count;
+    current_speed_percent = speed_steps_percent[current_speed_step];
 }
 
 /* Main program */
@@ -45,7 +54,7 @@ void main(void)
 
     /* Setup environment */
     //initialize_sidebuttons();
-    //initialize_bumpers();
+    initialize_bumpers();
     initialize_motor();
 
     /* Declare local variables if needed */
@@ -53,17 +62,19 @@ void main(void)
     /* Call the initialization grading macro */
     MACRO_LAB4_INIT();
 
-    int_fast8_t speed_percent = 0;
+
     while(1)
     {
-        for(speed_percent = 0; speed_percent <= 100; speed_percent++) {
-            set_motor_speed(FORWARD, speed_percent);
-            _delay(5000);
-        }
+        if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER5)) {
+            set_motor_speed(FORWARD, current_speed_percent);
 
-        for(speed_percent = 0; speed_percent <= 100; speed_percent++) {
-            set_motor_speed(BACKWARD, speed_percent);
             _delay(5000);
+            _next_speed_step();
+        } else if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER4)) {
+            set_motor_speed(BACKWARD, current_speed_percent);
+
+            _delay(5000);
+            _next_speed_step();
         }
 
         /* Design a Polling process to detect PushButtons press and adjust the PWM duty cycles accordingly */
