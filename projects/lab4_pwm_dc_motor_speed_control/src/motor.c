@@ -22,7 +22,6 @@ static void _configure_pwm_timer(
 }
 
 
-
 /* Initialize Timer A0 to generate PWM signals */
 static void _setup_pwm_timer() {
     printf("  Setting up PWM Timer\n");
@@ -33,10 +32,10 @@ static void _setup_pwm_timer() {
     _configure_pwm_timer(&_timer_config_motor_right2, TIMER_A_CAPTURECOMPARE_REGISTER_4);
 
     // Configure pin to PWM mode - P2.4 => TA0.1
-    GPIO_setAsPeripheralModuleFunctionOutputPin(PORT_MOTOR_RIGHT_OUTPUT, PIN_MOTOR_RIGHT_OUTPUT1, GPIO_PRIMARY_MODULE_FUNCTION);
-    GPIO_setAsPeripheralModuleFunctionOutputPin(PORT_MOTOR_RIGHT_OUTPUT, PIN_MOTOR_RIGHT_OUTPUT2, GPIO_PRIMARY_MODULE_FUNCTION);
-    GPIO_setAsPeripheralModuleFunctionOutputPin(PORT_MOTOR_LEFT_OUTPUT,  PIN_MOTOR_LEFT_OUTPUT1, GPIO_PRIMARY_MODULE_FUNCTION);
-    GPIO_setAsPeripheralModuleFunctionOutputPin(PORT_MOTOR_LEFT_OUTPUT,  PIN_MOTOR_LEFT_OUTPUT2, GPIO_PRIMARY_MODULE_FUNCTION);
+    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN4, GPIO_PRIMARY_MODULE_FUNCTION);  // Motor Left1
+    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN5, GPIO_PRIMARY_MODULE_FUNCTION);  // Motor Left2
+    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN6, GPIO_PRIMARY_MODULE_FUNCTION); // Motor Right1
+    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN7, GPIO_PRIMARY_MODULE_FUNCTION); // Motor Right2
 
     Timer_A_generatePWM(TIMER_A0_BASE, &_timer_config_motor_left1);
     Timer_A_generatePWM(TIMER_A0_BASE, &_timer_config_motor_left2);
@@ -91,78 +90,7 @@ void set_motor_speed(const enum motor_direction direction, const int_fast8_t spe
     _turn_motor_right(direction, speed_percent);
 }
 
-
-/* Initialize GPIOs P1.6 and P1.7 for Motor Driver IC Enable Pins */
-static void _enable_motor_channels() {
-    printf("  Enabling motor channels\n");
-    GPIO_setAsOutputPin(PORT_MOTOR_LEFT_ENABLE, PIN_MOTOR_LEFT_ENABLE);
-    GPIO_setAsOutputPin(PORT_MOTOR_RIGHT_ENABLE, PIN_MOTOR_RIGHT_ENABLE);
-
-    GPIO_setAsOutputPin(PORT_MOTOR_LEFT_OUTPUT, PIN_MOTOR_LEFT_OUTPUT1 | PIN_MOTOR_LEFT_OUTPUT2);
-    GPIO_setAsOutputPin(PORT_MOTOR_RIGHT_OUTPUT, PIN_MOTOR_RIGHT_OUTPUT1 | PIN_MOTOR_RIGHT_OUTPUT2);
-
-    GPIO_setOutputHighOnPin(PORT_MOTOR_LEFT_ENABLE, PIN_MOTOR_LEFT_ENABLE);
-    GPIO_setOutputHighOnPin(PORT_MOTOR_RIGHT_ENABLE, PIN_MOTOR_RIGHT_ENABLE);
-}
-
-
-static void _turn_motor(
-        const enum motor motor,
-        const enum motor_direction direction,
-        const int_fast8_t port,
-        const int_fast16_t pin_channel1,
-        const int_fast16_t pin_channel2,
-        const int_fast8_t speed_percent
-    ) {
-    printf("Turning motor on port %i:%x/%i:%x in direction %i\n",
-           port, pin_channel1, port, pin_channel2, direction);
-
-    switch (direction) {
-        case FORWARD: {
-            GPIO_setOutputHighOnPin(port, pin_channel1);
-            GPIO_setOutputLowOnPin(port, pin_channel2);
-            break;
-        }
-        case BACKWARD: {
-            GPIO_setOutputLowOnPin(port, pin_channel1);
-            GPIO_setOutputHighOnPin(port, pin_channel2);
-            break;
-        }
-        default: {
-            GPIO_setOutputLowOnPin(port, pin_channel1);
-            GPIO_setOutputLowOnPin(port, pin_channel2);
-            break;
-        }
-    }
-
-    set_motor_speed(direction, speed_percent);
-}
-
-void turn_motor(enum motor motor, enum motor_direction direction, int_fast8_t speed_percent) {
-    speed_percent = speed_percent <= 100 ? speed_percent : 100;
-    switch(motor) {
-        case BRUSHED_DC_LEFT: {
-            _turn_motor(motor, direction, PORT_MOTOR_LEFT_OUTPUT, PIN_MOTOR_LEFT_OUTPUT1, PIN_MOTOR_LEFT_OUTPUT2, speed_percent);
-            break;
-        }
-        case BRUSHED_DC_RIGHT: {
-            _turn_motor(motor, direction, PORT_MOTOR_RIGHT_OUTPUT, PIN_MOTOR_RIGHT_OUTPUT1, PIN_MOTOR_RIGHT_OUTPUT2, speed_percent);
-            break;
-        }
-        default: {
-            printf("Unable to turn on unsupported motor %i", motor);
-            break;
-        }
-    }
-}
-
-void stop_motor(enum motor motor) {
-    const enum motor_direction stop_direction = NONE;
-    turn_motor(motor, stop_direction, 0);
-}
-
 void initialize_motor() {
     printf("Initializing motors...\n");
-    //_enable_motor_channels();
     _setup_pwm_timer();
 }
