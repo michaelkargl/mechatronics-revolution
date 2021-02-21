@@ -33,10 +33,10 @@ static void _setup_pwm_timer() {
     _configure_pwm_timer(&_timer_config_motor_right2, TIMER_A_CAPTURECOMPARE_REGISTER_4);
 
     // Configure pin to PWM mode - P2.4 => TA0.1
-    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN4, GPIO_PRIMARY_MODULE_FUNCTION);
-    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN5, GPIO_PRIMARY_MODULE_FUNCTION);
-    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN6, GPIO_PRIMARY_MODULE_FUNCTION);
-    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN7, GPIO_PRIMARY_MODULE_FUNCTION);
+    GPIO_setAsPeripheralModuleFunctionOutputPin(PORT_MOTOR_RIGHT_OUTPUT, PIN_MOTOR_RIGHT_OUTPUT1, GPIO_PRIMARY_MODULE_FUNCTION);
+    GPIO_setAsPeripheralModuleFunctionOutputPin(PORT_MOTOR_RIGHT_OUTPUT, PIN_MOTOR_RIGHT_OUTPUT2, GPIO_PRIMARY_MODULE_FUNCTION);
+    GPIO_setAsPeripheralModuleFunctionOutputPin(PORT_MOTOR_LEFT_OUTPUT,  PIN_MOTOR_LEFT_OUTPUT1, GPIO_PRIMARY_MODULE_FUNCTION);
+    GPIO_setAsPeripheralModuleFunctionOutputPin(PORT_MOTOR_LEFT_OUTPUT,  PIN_MOTOR_LEFT_OUTPUT2, GPIO_PRIMARY_MODULE_FUNCTION);
 
     Timer_A_generatePWM(TIMER_A0_BASE, &_timer_config_motor_left1);
     Timer_A_generatePWM(TIMER_A0_BASE, &_timer_config_motor_left2);
