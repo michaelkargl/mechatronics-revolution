@@ -66,14 +66,14 @@ void main(void)
     while(1)
     {
         if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER5)) {
-            set_motor_speed(FORWARD, current_speed_percent);
+            switch_debounce();
 
-            _delay(5000);
+            set_motor_speed(FORWARD, current_speed_percent);
             _next_speed_step();
         } else if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER4)) {
-            set_motor_speed(BACKWARD, current_speed_percent);
+            switch_debounce();
 
-            _delay(5000);
+            set_motor_speed(BACKWARD, current_speed_percent);
             _next_speed_step();
         }
 
