@@ -29,6 +29,11 @@
 /* Declare global variables if needed */
 
 
+static void _delay(int ticks) {
+    int i = 0;
+    for (i = 0; i < 5000; i++);
+}
+
 /* Main program */
 void main(void)
 {
@@ -39,8 +44,8 @@ void main(void)
     mechrev_setup();
 
     /* Setup environment */
-    initialize_sidebuttons();
-    initialize_bumpers();
+    //initialize_sidebuttons();
+    //initialize_bumpers();
     initialize_motor();
 
     /* Declare local variables if needed */
@@ -51,28 +56,8 @@ void main(void)
     int_fast8_t speed_percent = 0;
     while(1)
     {
-
-        printf("| S1:");
-        if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER5)) {
-            speed_percent = (speed_percent + 1) % 100;
-            turn_motor(BRUSHED_DC_RIGHT, FORWARD, speed_percent);
-            printf("1");
-        }
-        if (is_switch_high(SWITCH_BUMPER_PORT, SWITCH_BUMPER5)) {
-            stop_motor(BRUSHED_DC_RIGHT);
-            printf("0");
-        }
-        printf(" S2:");
-        if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER4)) {
-            speed_percent = (speed_percent + 1) % 100;
-            turn_motor(BRUSHED_DC_RIGHT, BACKWARD, speed_percent);
-            printf("1");
-        }
-        if (is_switch_high(SWITCH_BUMPER_PORT, SWITCH_BUMPER4)) {
-            printf("0");
-            stop_motor(BRUSHED_DC_RIGHT);
-        }
-        printf(" | ");
+        set_motor_speed(speed_percent++);
+        _delay(5000);
 
         /* Design a Polling process to detect PushButtons press and adjust the PWM duty cycles accordingly */
 
