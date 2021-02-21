@@ -27,20 +27,15 @@
 /* Define configuration structs if needed */
 
 /* Declare global variables if needed */
-static uint_fast8_t speed_steps_percent[] = { 33, 66, 100 };
-static uint_fast8_t current_speed_step;
-static uint_fast8_t current_speed_percent;
+static uint_fast8_t _speed_steps_percent[] = { 33, 66, 100 };
+static uint_fast8_t _current_speed_step;
+static uint_fast8_t _current_speed_percent;
 
-
-static void _delay(int ticks) {
-    int i = 0;
-    for (i = 0; i < 5000; i++);
-}
 
 static void _next_speed_step() {
-    int step_count = sizeof(speed_steps_percent) / sizeof(speed_steps_percent[0]);
-    current_speed_step = (current_speed_step + 1) % step_count;
-    current_speed_percent = speed_steps_percent[current_speed_step];
+    int step_count = sizeof(_speed_steps_percent) / sizeof(_speed_steps_percent[0]);
+    _current_speed_step = (_current_speed_step + 1) % step_count;
+    _current_speed_percent = _speed_steps_percent[_current_speed_step];
 }
 
 /* Main program */
@@ -53,7 +48,7 @@ void main(void)
     mechrev_setup();
 
     /* Setup environment */
-    //initialize_sidebuttons();
+    initialize_sidebuttons();
     initialize_bumpers();
     initialize_motor();
 
@@ -65,15 +60,16 @@ void main(void)
 
     while(1)
     {
+        // else-if to make sure that only pwm direction is rendered at a time
         if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER5)) {
             switch_debounce();
 
-            set_motor_speed(FORWARD, current_speed_percent);
+            set_motor_speed(FORWARD, _current_speed_percent);
             _next_speed_step();
         } else if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER4)) {
             switch_debounce();
 
-            set_motor_speed(BACKWARD, current_speed_percent);
+            set_motor_speed(BACKWARD, _current_speed_percent);
             _next_speed_step();
         }
 
