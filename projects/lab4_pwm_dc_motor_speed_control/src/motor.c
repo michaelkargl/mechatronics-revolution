@@ -49,20 +49,45 @@ static uint_fast16_t _calculate_duty_cycle(Timer_A_PWMConfig* config, int8_t per
     return (config->timerPeriod / 100) * percent;
 }
 
-static bool turn_motor_left(const int_fast8_t speed_percent) {
-    TA0CCR1 = _calculate_duty_cycle(&_timer_config_motor_left1, speed_percent);
-    TA0CCR2 = _calculate_duty_cycle(&_timer_config_motor_left2, speed_percent);
+static bool _turn_motor_left(const enum motor_direction direction, const int_fast8_t speed_percent) {
+    switch(direction) {
+        case FORWARD: {
+            TA0CCR1 = _calculate_duty_cycle(&_timer_config_motor_left1, speed_percent); // P2.4
+            TA0CCR2 = 0;                                                                // P2.5
+            return true;
+        }
+        case BACKWARD: {
+            TA0CCR1 = 0;                                                                 // P2.4
+            TA0CCR2 = _calculate_duty_cycle(&_timer_config_motor_left2, speed_percent); // P2.5
+            return true;
+        } default: {
+            printf("Error: Unable to turn motor in unsupported direction %i\n", direction);
+            return false;
+        }
+    }
 }
 
-static bool turn_motor_right(const int_fast8_t speed_percent) {
-    TA0CCR3 = _calculate_duty_cycle(&_timer_config_motor_right1, speed_percent);
-    TA0CCR4 = _calculate_duty_cycle(&_timer_config_motor_right2, speed_percent);
+static bool _turn_motor_right(const enum motor_direction direction, const int_fast8_t speed_percent) {
+    switch(direction) {
+        case FORWARD: {
+            TA0CCR3 = _calculate_duty_cycle(&_timer_config_motor_right1, speed_percent); // P2.4
+            TA0CCR4 = 0;                                                                 // P2.5
+            return true;
+        }
+        case BACKWARD: {
+            TA0CCR3 = 0;                                                                 // P2.4
+            TA0CCR4 = _calculate_duty_cycle(&_timer_config_motor_right2, speed_percent); // P2.5
+            return true;
+        } default: {
+            printf("Error: Unable to turn motor in unsupported direction %i\n", direction);
+            return false;
+        }
+    }
 }
 
-void set_motor_speed(const int_fast8_t speed_percent) {
-    turn_motor_left(speed_percent);
-    turn_motor_right(speed_percent);
-    
+void set_motor_speed(const enum motor_direction direction, const int_fast8_t speed_percent) {
+    _turn_motor_left(direction, speed_percent);
+    _turn_motor_right(direction, speed_percent);
 }
 
 
@@ -109,7 +134,7 @@ static void _turn_motor(
         }
     }
 
-    set_motor_speed(speed_percent);
+    set_motor_speed(direction, speed_percent);
 }
 
 void turn_motor(enum motor motor, enum motor_direction direction, int_fast8_t speed_percent) {

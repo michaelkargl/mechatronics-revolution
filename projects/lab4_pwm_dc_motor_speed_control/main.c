@@ -56,8 +56,15 @@ void main(void)
     int_fast8_t speed_percent = 0;
     while(1)
     {
-        set_motor_speed(speed_percent++);
-        _delay(5000);
+        for(speed_percent = 0; speed_percent <= 100; speed_percent++) {
+            set_motor_speed(FORWARD, speed_percent);
+            _delay(5000);
+        }
+
+        for(speed_percent = 0; speed_percent <= 100; speed_percent++) {
+            set_motor_speed(BACKWARD, speed_percent);
+            _delay(5000);
+        }
 
         /* Design a Polling process to detect PushButtons press and adjust the PWM duty cycles accordingly */
 
