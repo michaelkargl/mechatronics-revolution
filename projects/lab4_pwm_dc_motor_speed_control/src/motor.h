@@ -16,6 +16,7 @@ enum motor {
 
 void initialize_motor();
 
+void set_motor_speed(int_fast8_t speed_percent);
 void turn_motor(enum motor motor, enum motor_direction direction, int_fast8_t speed_percent);
 void stop_motor(enum motor motor);
 
