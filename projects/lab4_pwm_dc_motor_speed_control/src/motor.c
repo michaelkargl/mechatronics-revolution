@@ -28,19 +28,23 @@ static void _setup_pwm_timer() {
 
     _configure_pwm_timer(&_timer_config_motor_left1, TIMER_A_CAPTURECOMPARE_REGISTER_1);
     _configure_pwm_timer(&_timer_config_motor_left2, TIMER_A_CAPTURECOMPARE_REGISTER_2);
-    _configure_pwm_timer(&_timer_config_motor_right1, TIMER_A_CAPTURECOMPARE_REGISTER_3);
-    _configure_pwm_timer(&_timer_config_motor_right2, TIMER_A_CAPTURECOMPARE_REGISTER_4);
+
+    _configure_pwm_timer(&_timer_config_motor_right1, TIMER_A_CAPTURECOMPARE_REGISTER_1);
+    _configure_pwm_timer(&_timer_config_motor_right2, TIMER_A_CAPTURECOMPARE_REGISTER_2);
 
     // Configure pin to PWM mode - P2.4 => TA0.1
-    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN4, GPIO_PRIMARY_MODULE_FUNCTION);  // Motor Left1
-    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN5, GPIO_PRIMARY_MODULE_FUNCTION);  // Motor Left2
-    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN6, GPIO_PRIMARY_MODULE_FUNCTION); // Motor Right1
-    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN7, GPIO_PRIMARY_MODULE_FUNCTION); // Motor Right2
+    // working
+    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P5, GPIO_PIN6, GPIO_PRIMARY_MODULE_FUNCTION); // TA2.1
+    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P5, GPIO_PIN7, GPIO_PRIMARY_MODULE_FUNCTION); // TA2.2
+
+    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN4, GPIO_PRIMARY_MODULE_FUNCTION); // TA2.3
+    GPIO_setAsPeripheralModuleFunctionOutputPin(GPIO_PORT_P2, GPIO_PIN5, GPIO_PRIMARY_MODULE_FUNCTION); // TA2.4
 
     Timer_A_generatePWM(TIMER_A0_BASE, &_timer_config_motor_left1);
     Timer_A_generatePWM(TIMER_A0_BASE, &_timer_config_motor_left2);
-    Timer_A_generatePWM(TIMER_A0_BASE, &_timer_config_motor_right1);
-    Timer_A_generatePWM(TIMER_A0_BASE, &_timer_config_motor_right2);
+
+    Timer_A_generatePWM(TIMER_A2_BASE, &_timer_config_motor_right1);
+    Timer_A_generatePWM(TIMER_A2_BASE, &_timer_config_motor_right2);
 }
 
 
@@ -69,13 +73,13 @@ static bool _turn_motor_left(const enum motor_direction direction, const int_fas
 static bool _turn_motor_right(const enum motor_direction direction, const int_fast8_t speed_percent) {
     switch(direction) {
         case FORWARD: {
-            TA0CCR3 = _calculate_duty_cycle(&_timer_config_motor_right1, speed_percent); // P2.4
-            TA0CCR4 = 0;                                                                 // P2.5
+            TA2CCR1 = _calculate_duty_cycle(&_timer_config_motor_right1, speed_percent); // P2.4
+            TA2CCR2 = 0;                                                                 // P2.5
             return true;
         }
         case BACKWARD: {
-            TA0CCR3 = 0;                                                                 // P2.4
-            TA0CCR4 = _calculate_duty_cycle(&_timer_config_motor_right2, speed_percent); // P2.5
+            TA2CCR1 = 0;                                                                 // P2.4
+            TA2CCR2 = _calculate_duty_cycle(&_timer_config_motor_right2, speed_percent); // P2.5
             return true;
         } default: {
             printf("Error: Unable to turn motor in unsupported direction %i\n", direction);
