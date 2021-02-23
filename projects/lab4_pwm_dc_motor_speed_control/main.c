@@ -34,17 +34,22 @@ static void _next_speed_step() {
 }
 
 static bool _is_left_button_pressed() {
-    return is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER5);
+    return is_switch_low(SWITCH_LEFT_PORT, SWITCH_LEFT_PIN);
+    // return is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER5);
 }
 
 static bool _is_right_button_pressed() {
-    return is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER4);
+    return is_switch_low(SWITCH_RIGHT_PORT, SWITCH_RIGHT_PIN);
+    //return is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER4);
 }
 
 static bool _spin_while_left_button_pressed() {
     set_motor_speed(FORWARD, _current_speed_percent);
 
-    while (_is_left_button_pressed());
+    while (_is_left_button_pressed()) {
+        /* Note: Call the event grading macro after changing PWMs */
+        MACRO_LAB4_EVENT();
+    }
     switch_debounce();
 
     set_motor_speed(FORWARD, 0);
@@ -55,7 +60,10 @@ static bool _spin_while_left_button_pressed() {
 static bool _spin_while_right_button_pressed() {
     set_motor_speed(BACKWARD, _current_speed_percent);
 
-    while (_is_right_button_pressed());
+    while (_is_right_button_pressed()) {
+        /* Note: Call the event grading macro after changing PWMs */
+        MACRO_LAB4_EVENT();
+    }
     switch_debounce();
 
     set_motor_speed(FORWARD, 0);
@@ -74,7 +82,7 @@ void main(void)
 
     /* Setup environment */
     initialize_sidebuttons();
-    initialize_bumpers();
+    //initialize_bumpers();
     initialize_motor();
 
     /* Declare local variables if needed */
@@ -91,12 +99,9 @@ void main(void)
         if (_is_left_button_pressed()) {
             _spin_while_left_button_pressed();
             switch_debounce();
-        } else if (is_switch_low(SWITCH_BUMPER_PORT, SWITCH_BUMPER4)) {
+        } else if (_is_right_button_pressed()) {
             _spin_while_right_button_pressed();
             switch_debounce();
         }
-
-            /* Note: Call the event grading macro after changing PWMs */
-            MACRO_LAB4_EVENT();
     }
 }
