@@ -1,6 +1,7 @@
 #include "bumpers.h"
 #include "pins.h"
 #include "driverlib.h"
+#include "stdio.h"
 
 void initialize_bumpers() {
     printf("Initializing bumpers...");
