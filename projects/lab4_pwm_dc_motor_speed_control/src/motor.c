@@ -21,6 +21,24 @@ static Timer_A_PWMConfig _timer_config_motor_grading1;
 static Timer_A_PWMConfig _timer_config_motor_grading2;
 
 
+/* Initialize GPIOs P1.6 and P1.7 for Motor Driver IC Enable Pins */
+static void _enable_motor_channels() {
+    printf("  Enabling motor channels\n");
+
+    GPIO_setAsOutputPin(GPIO_PORT_P3, GPIO_PIN7);
+    GPIO_setOutputHighOnPin(GPIO_PORT_P3, GPIO_PIN7);
+
+    GPIO_setAsOutputPin(GPIO_PORT_P3, GPIO_PIN6);
+    GPIO_setOutputHighOnPin(GPIO_PORT_P3, GPIO_PIN6);
+
+    // For grading
+    GPIO_setAsOutputPin(GPIO_PORT_P1, GPIO_PIN6);
+    GPIO_setOutputHighOnPin(GPIO_PORT_P1, GPIO_PIN6);
+    GPIO_setAsOutputPin(GPIO_PORT_P1, GPIO_PIN7);
+    GPIO_setOutputHighOnPin(GPIO_PORT_P1, GPIO_PIN7);
+}
+
+
 static void _configure_pwm_timer(
     Timer_A_PWMConfig* pwm_config,
     const uint_fast16_t capture_compare_register
@@ -114,12 +132,13 @@ static bool _turn_motor_right(const enum motor_direction direction, const int_fa
 }
 
 void set_motor_speed(const enum motor_direction direction, const int_fast8_t speed_percent) {
-    printf(" Setting speed %i in direction %i\n", speed_percent, direction);
+    // printf(" Setting speed %i in direction %i\n", speed_percent, direction);
     _turn_motor_left(direction, speed_percent);
     _turn_motor_right(direction, speed_percent);
 }
 
 void initialize_motor() {
     printf("Initializing motors...\n");
+    _enable_motor_channels();
     _setup_pwm_timer();
 }
