@@ -2,4 +2,5 @@
 
 void initialize_onboard_leds();
 bool is_led_on(uint_fast8_t port, uint_fast16_t pin);
-bool toggle_led(uint_fast8_t port, uint_fast16_t pin, bool state);
+bool toggle_rgb_led(bool r, bool g, bool b);
+bool toggle_red_led(bool state);
