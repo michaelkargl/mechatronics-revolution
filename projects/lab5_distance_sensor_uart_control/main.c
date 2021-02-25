@@ -20,6 +20,7 @@
 #include "bumpers.h"
 #include "side_buttons.h"
 #include "timer.h"
+#include "serial.h"
 
 
 /* Define macros and function prototypes if needed */
@@ -28,12 +29,12 @@
 
 /* Declare global and volatile variables if needed */
 volatile float distance_var;
-volatile uint16_t counter_ta1_0_interrupts;
+static volatile uint16_t _counter_ta1_0_interrupts;
+static volatile uint16_t _counter_uart_interrupts;
 
 
 /* Main program */
-void main(void)
-{
+void main(void) {
     /* Stop Watchdog Timer */
     WDT_A_holdTimer();
 
@@ -47,15 +48,17 @@ void main(void)
     /* Initialize GPIOs P1.2 and P1.3 for UART receive and transmit functionality */
 
     /* Initialize and enable UART EUSCI_A0 module */
+    initialize_uart();
 
     /* Initialize UART RX Interrupt */
+
 
     /* Initialize GPIOs P6.1 for ADC functionality */
 
     /* Initialize ADC14 module */
 
     /* Initialize Timer A1 to generate periodic interrupts for for ADC readings */
-    initialize_adc_interrupt_timer();
+    // initialize_adc_interrupt_timer();
 
     /* Declare local variables if needed */
 
@@ -65,6 +68,7 @@ void main(void)
     while(1)
     {
         // Empty while loop
+        transmit_frame('.');
     }
 }
 
@@ -72,10 +76,11 @@ void main(void)
 /* Interrupt Service Routine for Timer A1 */
 void TA1_0_IRQHandler(void)
 {
-    counter_ta1_0_interrupts++;
+    _counter_ta1_0_interrupts++;
 
     /* Toggle an ADC conversion, wait for the results and read the ADC module */
-    toggle_red_led(counter_ta1_0_interrupts % 2 == 0);
+    toggle_red_led(_counter_ta1_0_interrupts % 2 == 0);
+    transmit_frame('.');
 
     /* Convert the ADC result to the actual voltage, */
     /* and then convert the voltage to the actural distance value in cm. */
@@ -91,10 +96,20 @@ void TA1_0_IRQHandler(void)
 }
 
 
+
 /* Interrupt Service Routine for UART */
 void EUSCIA0_IRQHandler(void)
 {
+    _counter_uart_interrupts++;
+    toggle_rgb_led(
+        _counter_uart_interrupts % 3 == 0,
+        _counter_uart_interrupts % 3 == 1,
+        _counter_uart_interrupts % 3 == 2
+    );
+
     /* Read the received data from UART RX */
+    // No RXIFG check necessary, the interrupt handler gets called for each frame
+    char frame = read_uart_frame();
 
     /* Call the UART RX grading macro with the distance variable */
     MACRO_LAB5_UART_RX_EVENT(distance_var);
@@ -104,6 +119,8 @@ void EUSCIA0_IRQHandler(void)
      * ASCII characters using "sprintf" function and
      * transmit those characters through UART TX.
      */
+
+     transmit_frame(frame);
 
         /* Note: Call the UART TX grading macro after transmitting each character */
         MACRO_LAB5_UART_TX_EVENT();
