@@ -4,8 +4,6 @@
 #include "stdio.h"
 
 static Timer_A_UpModeConfig _timer_upmode_config;
-static Timer_A_ContinuousModeConfig _timer_continuous_config;
-
 
 
 void initialize_adc_interrupt_timer() {
