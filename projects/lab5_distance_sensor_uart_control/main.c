@@ -19,6 +19,7 @@
 #include "switch_utils.h"
 #include "bumpers.h"
 #include "side_buttons.h"
+#include "timer.h"
 
 
 /* Define macros and function prototypes if needed */
@@ -27,6 +28,7 @@
 
 /* Declare global and volatile variables if needed */
 volatile float distance_var;
+volatile uint16_t counter_ta1_0_interrupts;
 
 
 /* Main program */
@@ -53,6 +55,7 @@ void main(void)
     /* Initialize ADC14 module */
 
     /* Initialize Timer A1 to generate periodic interrupts for for ADC readings */
+    initialize_adc_interrupt_timer();
 
     /* Declare local variables if needed */
 
@@ -69,19 +72,22 @@ void main(void)
 /* Interrupt Service Routine for Timer A1 */
 void TA1_0_IRQHandler(void)
 {
+    counter_ta1_0_interrupts++;
+
     /* Toggle an ADC conversion, wait for the results and read the ADC module */
+    toggle_red_led(counter_ta1_0_interrupts % 2 == 0);
 
     /* Convert the ADC result to the actual voltage, */
     /* and then convert the voltage to the actural distance value in cm. */
     /* Note: Store the result in the "distance_var" variable */
 
-    distance_var = ...
+    //distance_var = ...
 
     /* Call the ADC grading macro with the distance variable */
     MACRO_LAB5_ADC_EVENT(distance_var);
 
     /* Clear the Timer A1 Capture/Compare interrupt flag */
-
+    Timer_A_clearCaptureCompareInterrupt(TIMER_A1_BASE, TIMER_A_CAPTURECOMPARE_REGISTER_0);
 }
 
 
