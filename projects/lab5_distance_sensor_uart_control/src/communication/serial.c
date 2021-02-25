@@ -41,9 +41,9 @@ static void _configure_uart() {
 
     // Set register values for baud rate selection 2MHz with Baud rate 9600bps
     // https://software-dl.ti.com/msp430/msp430_public_sw/mcu/msp430/MSP430BaudRateConverter/index.html
-    _uart_config.clockPrescalar = 19;
-    _uart_config.firstModReg    = 8;
-    _uart_config.secondModReg   = 85;
+    _uart_config.clockPrescalar = 13;
+    _uart_config.firstModReg    = 0;
+    _uart_config.secondModReg   = 69;
 
     _uart_config.parity = EUSCI_A_UART_NO_PARITY;
     _uart_config.msborLsbFirst = EUSCI_A_UART_LSB_FIRST;

@@ -45,20 +45,17 @@ void main(void) {
     initialize_onboard_leds();
     initialize_sidebuttons();
 
-    /* Initialize GPIOs P1.2 and P1.3 for UART receive and transmit functionality */
-
     /* Initialize and enable UART EUSCI_A0 module */
-    initialize_uart();
-
+    /* Initialize GPIOs P1.2 and P1.3 for UART receive and transmit functionality */
     /* Initialize UART RX Interrupt */
-
+    initialize_uart();
 
     /* Initialize GPIOs P6.1 for ADC functionality */
 
     /* Initialize ADC14 module */
 
     /* Initialize Timer A1 to generate periodic interrupts for for ADC readings */
-    // initialize_adc_interrupt_timer();
+    initialize_adc_interrupt_timer();
 
     /* Declare local variables if needed */
 
@@ -68,7 +65,6 @@ void main(void) {
     while(1)
     {
         // Empty while loop
-        transmit_frame('.');
     }
 }
 
@@ -120,7 +116,7 @@ void EUSCIA0_IRQHandler(void)
      * transmit those characters through UART TX.
      */
 
-     transmit_frame(frame);
+     transmit_frame(frame+1);
 
         /* Note: Call the UART TX grading macro after transmitting each character */
         MACRO_LAB5_UART_TX_EVENT();
