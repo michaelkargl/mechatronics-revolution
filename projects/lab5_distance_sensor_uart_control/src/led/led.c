@@ -28,9 +28,9 @@ void initialize_onboard_leds() {
 }
 
 bool toggle_rgb_led(bool r, bool g, bool b) {
-    return _toggle_led(LED_RGB_PORT, LED_RGB_RED_PIN, false)
-            && _toggle_led(LED_RGB_PORT, LED_RGB_GREEN_PIN, false)
-            && _toggle_led(LED_RGB_PORT, LED_RGB_BLUE_PIN, false);
+    return _toggle_led(LED_RGB_PORT, LED_RGB_RED_PIN, r)
+            && _toggle_led(LED_RGB_PORT, LED_RGB_GREEN_PIN, g)
+            && _toggle_led(LED_RGB_PORT, LED_RGB_BLUE_PIN, b);
 }
 
 bool toggle_red_led(bool state) {
@@ -52,5 +52,5 @@ static bool _toggle_led(uint_fast8_t port, uint_fast16_t pin, bool state) {
         MAP_GPIO_setOutputLowOnPin(port, pin);
     }
 
-    return state;
+    return state == is_led_on(port, pin);
 }
