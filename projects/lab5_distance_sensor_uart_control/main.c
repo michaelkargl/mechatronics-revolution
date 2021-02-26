@@ -49,13 +49,14 @@ void main(void) {
     /* Initialize and enable UART EUSCI_A0 module */
     /* Initialize GPIOs P1.2 and P1.3 for UART receive and transmit functionality */
     /* Initialize UART RX Interrupt */
-    initialize_uart();
+    //initialize_uart();
 
     /* Initialize sensor (including ADC14 module) */
+    initialize_adc_interrupt_timer();
     initialize_gp2y0a21yk0f();
 
     /* Initialize Timer A1 to generate periodic interrupts for for ADC readings */
-    initialize_adc_interrupt_timer();
+    //initialize_adc_interrupt_timer();
 
     /* Declare local variables if needed */
 
@@ -65,6 +66,10 @@ void main(void) {
     while(1)
     {
         // Empty while loop
+        uint16_t distance = read_distance();
+
+        //transmit_frame('.');
+        printf("Read distance: %i\n", distance);
     }
 }
 
