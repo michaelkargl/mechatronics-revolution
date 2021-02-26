@@ -1,1 +1,4 @@
-public void configure_gp2y0a21yk0f();
+#pragma once
+
+void initialize_gp2y0a21yk0f();
+uint16_t read_distance();
