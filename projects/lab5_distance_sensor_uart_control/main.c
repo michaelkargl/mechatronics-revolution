@@ -21,6 +21,7 @@
 #include "side_buttons.h"
 #include "timer.h"
 #include "serial.h"
+#include "distance_sensor.h"
 
 
 /* Define macros and function prototypes if needed */
@@ -50,9 +51,8 @@ void main(void) {
     /* Initialize UART RX Interrupt */
     initialize_uart();
 
-    /* Initialize GPIOs P6.1 for ADC functionality */
-
-    /* Initialize ADC14 module */
+    /* Initialize sensor (including ADC14 module) */
+    initialize_gp2y0a21yk0f();
 
     /* Initialize Timer A1 to generate periodic interrupts for for ADC readings */
     initialize_adc_interrupt_timer();
@@ -73,10 +73,13 @@ void main(void) {
 void TA1_0_IRQHandler(void)
 {
     _counter_ta1_0_interrupts++;
+    toggle_red_led(_counter_ta1_0_interrupts % 2 == 0);
 
     /* Toggle an ADC conversion, wait for the results and read the ADC module */
-    toggle_red_led(_counter_ta1_0_interrupts % 2 == 0);
-    transmit_frame('.');
+    uint16_t distance = read_distance();
+
+    //transmit_frame('.');
+    printf("Read distance: %i", distance);
 
     /* Convert the ADC result to the actual voltage, */
     /* and then convert the voltage to the actural distance value in cm. */
@@ -116,7 +119,7 @@ void EUSCIA0_IRQHandler(void)
      * transmit those characters through UART TX.
      */
 
-     transmit_frame(frame+1);
+     transmit_frame(frame);
 
         /* Note: Call the UART TX grading macro after transmitting each character */
         MACRO_LAB5_UART_TX_EVENT();

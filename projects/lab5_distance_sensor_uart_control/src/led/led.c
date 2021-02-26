@@ -29,8 +29,8 @@ void initialize_onboard_leds() {
 
 bool toggle_rgb_led(bool r, bool g, bool b) {
     return _toggle_led(LED_RGB_PORT, LED_RGB_RED_PIN, r)
-            && _toggle_led(LED_RGB_PORT, LED_RGB_GREEN_PIN, g)
-            && _toggle_led(LED_RGB_PORT, LED_RGB_BLUE_PIN, b);
+        && _toggle_led(LED_RGB_PORT, LED_RGB_GREEN_PIN, g)
+        && _toggle_led(LED_RGB_PORT, LED_RGB_BLUE_PIN, b);
 }
 
 bool toggle_red_led(bool state) {
