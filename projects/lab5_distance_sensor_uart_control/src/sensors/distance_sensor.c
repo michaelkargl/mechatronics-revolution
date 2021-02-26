@@ -15,7 +15,7 @@ static void _configure_adc() {
 
     ADC14_setResolution(ADC_10BIT);
     // slower clockrate increases accuracy as the adc has more time to collect samples
-    ADC14_initModule(ADC_CLOCKSOURCE_SMCLK, ADC_PREDIVIDER_1, ADC_DIVIDER_1, 0);
+    ADC14_initModule(ADC_CLOCKSOURCE_SMCLK, ADC_PREDIVIDER_32, ADC_DIVIDER_8, 0);
 
     // memory destination is register which will hold results
     // repeat mode is whether adc will continuously be performing conversion on its own,

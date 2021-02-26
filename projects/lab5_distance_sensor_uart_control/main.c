@@ -63,13 +63,11 @@ void main(void) {
     /* Call the initialization grading macro */
     MACRO_LAB5_INIT();
 
+
     while(1)
     {
-        // Empty while loop
-        uint16_t distance = read_distance();
-
-        //transmit_frame('.');
-        printf("Read distance: %i\n", distance);
+        // without this, the interrupt would get stuck while waiting for measurements for unknown reasons
+        read_distance();
     }
 }
 
@@ -81,10 +79,12 @@ void TA1_0_IRQHandler(void)
     toggle_red_led(_counter_ta1_0_interrupts % 2 == 0);
 
     /* Toggle an ADC conversion, wait for the results and read the ADC module */
-    uint16_t distance = read_distance();
 
-    //transmit_frame('.');
-    printf("Read distance: %i", distance);
+    Interrupt_disableMaster();
+        uint16_t distance = read_distance();
+        printf("Read distance: %i", distance);
+        //transmit_frame('.');
+    Interrupt_enableMaster();
 
     /* Convert the ADC result to the actual voltage, */
     /* and then convert the voltage to the actural distance value in cm. */
