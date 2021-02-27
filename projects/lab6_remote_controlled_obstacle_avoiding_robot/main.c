@@ -153,14 +153,12 @@ void EUSCIA0_IRQHandler(void)
  */
 static void _process_received_uart_frame(uint16_t frame)
 {
-    printf("Received frame: %i (%c)", frame, (char)frame);
+    //printf("Received frame: %i (%c)", frame, (char)frame);
 
     switch(frame) {
         case '\r': {
             _transmit_float_as_string(distance_var);
             _transmit_string("\r\n");
-            /* Note: Call the UART TX grading macro after transmitting each character */
-            MACRO_LAB6_UART_TX_EVENT();
             break;
         } case 'w': {
             set_motor_speed(BRUSHED_DC_LEFT, FORWARD, 100);
@@ -202,7 +200,7 @@ static void _transmit_string(char* string) {
         transmit_frame(character);
 
         /* Note: Call the UART TX grading macro after transmitting each character */
-        MACRO_LAB5_UART_TX_EVENT();
+        MACRO_LAB6_UART_TX_EVENT();
     }
 }
 

@@ -30,11 +30,9 @@ void transmit_frame(uint_fast8_t frame) {
     toggle_red_led(!is_red_led_on());
 
     if(!can_transmit_frame()) {
-        printf("Retrying");
         while(!can_transmit_frame()) {
             toggle_red_led(!is_red_led_on());
         }
-        printf("\n");
     }
 
     UART_transmitData(EUSCI_A0_BASE, frame);
@@ -42,7 +40,7 @@ void transmit_frame(uint_fast8_t frame) {
 }
 
 static void _configure_uart() {
-    printf("Configuring UART communication.");
+    printf("Configuring UART communication.\n");
 
     _uart_config.selectClockSource = EUSCI_A_UART_CLOCKSOURCE_SMCLK;
 
@@ -73,7 +71,7 @@ static void _configure_uart() {
  * 5. Enable UART interrupts
  */
  void initialize_uart() {
-    printf("Initialize UART serial communications.");
+    printf("Initialize UART serial communications\n");
 
     initialize_onboard_leds();
 
