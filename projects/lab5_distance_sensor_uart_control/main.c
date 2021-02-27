@@ -41,6 +41,11 @@ void main(void) {
 
     /* Call the mechrev_setup function included in the mechrev.h header file */
     mechrev_setup();
+
+    /* Initialize Timer A1 to generate periodic interrupts for for ADC readings */
+    // TODO: extract DCO frequency configuration
+    initialize_adc_interrupt_timer();
+
     initialize_bumpers();
     initialize_motor();
     initialize_onboard_leds();
@@ -52,13 +57,7 @@ void main(void) {
     //initialize_uart();
 
     /* Initialize sensor (including ADC14 module) */
-    initialize_adc_interrupt_timer();
     initialize_gp2y0a21yk0f();
-
-    /* Initialize Timer A1 to generate periodic interrupts for for ADC readings */
-    //initialize_adc_interrupt_timer();
-
-    /* Declare local variables if needed */
 
     /* Call the initialization grading macro */
     MACRO_LAB5_INIT();
@@ -67,7 +66,7 @@ void main(void) {
     while(1)
     {
         // without this, the interrupt would get stuck while waiting for measurements for unknown reasons
-        read_distance();
+        //read_distance();
     }
 }
 
@@ -78,19 +77,10 @@ void TA1_0_IRQHandler(void)
     _counter_ta1_0_interrupts++;
     toggle_red_led(_counter_ta1_0_interrupts % 2 == 0);
 
-    /* Toggle an ADC conversion, wait for the results and read the ADC module */
-
-    Interrupt_disableMaster();
-        uint16_t distance = read_distance();
-        printf("Read distance: %i", distance);
-        //transmit_frame('.');
-    Interrupt_enableMaster();
-
-    /* Convert the ADC result to the actual voltage, */
-    /* and then convert the voltage to the actural distance value in cm. */
-    /* Note: Store the result in the "distance_var" variable */
-
-    //distance_var = ...
+    printf("Reading distance ");
+    double distance_var = read_distance();
+    printf("%f cm\n", distance_var);
+    //transmit_frame('.');
 
     /* Call the ADC grading macro with the distance variable */
     MACRO_LAB5_ADC_EVENT(distance_var);
