@@ -64,12 +64,8 @@ void main(void)
     initialize_uart();
 
     /* Initialize GPIOs P6.1 for ADC functionality */
-
     /* Initialize ADC14 module */
-
     /* Initialize Timer A1 to generate periodic interrupts for for ADC readings */
-
-    /* Declare local variables if needed */
 
     /* Call the initialization grading macro */
     MACRO_LAB6_INIT();
@@ -122,7 +118,7 @@ void TA1_0_IRQHandler(void)
     // Call the ADC grading macro with the distance variable
     MACRO_LAB6_ADC_EVENT(distance_var);
 
-    // If the distance is smaller that 20 cm, change the drive mode of the robot to STOP
+    // TODO: If the distance is smaller that 20 cm, change the drive mode of the robot to STOP
     // if(distance_var < 10) {
     //    stop_motors();
     //}

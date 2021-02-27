@@ -12,5 +12,7 @@ encoding//Debug/src/motor/subdir_rules.mk=UTF-8
 encoding//Debug/src/motor/subdir_vars.mk=UTF-8
 encoding//Debug/src/switches/subdir_rules.mk=UTF-8
 encoding//Debug/src/switches/subdir_vars.mk=UTF-8
+encoding//Debug/src/timer/subdir_rules.mk=UTF-8
+encoding//Debug/src/timer/subdir_vars.mk=UTF-8
 encoding//Debug/subdir_rules.mk=UTF-8
 encoding//Debug/subdir_vars.mk=UTF-8
