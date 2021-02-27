@@ -1,0 +1,38 @@
+                                                                                                                    
+    Grading Report: First try
+                                                                                                                                                                     
+                                                                                                                                                                     
+    [Executed at: Sat Feb 27 8:45:32 PST 2021]                                                                                                                       
+                                                                                                                                                                     
+    Initialization: Pass                                                                                                                                             
+    Not enough BUMP sensor data. Collect more data.                                                                                                                  
+                                                                                                                                                                     
+    Init:      10 / 10                                                                                                                                               
+    ADC/TIMER: 20 / 20                                                                                                                                               
+    UART:      20 / 20                                                                                                                                               
+    Bumper:    0 / 20                                                                                                                                                
+    PWM:       15 / 15                                                                                                                                               
+    Encoder:   15 / 15                                                                                                                                               
+                                                                                                                                                                     
+    Final Grade: 80 / 100 
+
+
+---------------------------------
+
+                                                                                                                                                                     
+Grading Report:  Retrying with same code but more obstacle collisions
+                                                                                                                                                                     
+                                                                                                                                                                     
+    [Executed at: Sat Feb 27 8:52:04 PST 2021]                                                                                                                       
+                                                                                                                                                                     
+    Initialization: Pass                                                                                                                                             
+                                                                                                                                                                     
+    Init:      10 / 10                                                                                                                                               
+    ADC/TIMER: 20 / 20                                                                                                                                               
+    UART:      20 / 20                                                                                                                                               
+    Bumper:    20 / 20                                                                                                                                               
+    PWM:       15 / 15                                                                                                                                               
+    Encoder:   15 / 15                                                                                                                                               
+                                                                                                                                                                     
+    Final Grade: 100 / 100                                                                                                                                           
+                                                                                                                                                                                                                                                                                                                                                                                                                                     

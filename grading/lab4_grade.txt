@@ -1,5 +1,5 @@
                                                                                                                                                                                              
-    Grading Report:                                                                                                                                                                          
+    Grading Report:                                                                                                                                                                        
                                                                                                                                                                                              
              
 [Executed at: Tue Feb 23 10:20:06 PST 2021]
@@ -11,3 +11,9 @@ PWM/Encoder: 80 / 90
 
 Final Grade: 90 / 100
 
+Unfortunately a short broke the right motor. According to the multimeter, the 
+circuit and logic is working (hence the 90/100 score) but the motor isn't spinning.
+Lessons learned: 
+  * Safety first
+  * Always turn off the device while wiring 
+  * stay calm and dont rush whlie handling electricity
