@@ -34,24 +34,6 @@ void transmit_frame(uint_fast8_t frame) {
     UART_transmitData(EUSCI_A0_BASE, frame);
 }
 
-void transmit_string(char string[10]) {
-    int i;
-    for(i = 0; i < strlen(string); i++) {
-        char character = *(string + i);
-        transmit_frame(character);
-    }
-}
-
-void transmit_float_as_string(float value) {
-    char stringData[10];
-
-    int numChars = sprintf(stringData, "%.2f", value);
-    if(numChars > 0) {
-        transmit_string(stringData);
-    }
-}
-
-
 static void _configure_uart() {
     printf("Configuring UART communication.");
 

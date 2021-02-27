@@ -23,10 +23,13 @@
 #include "timer.h"
 #include "serial.h"
 #include "distance_sensor.h"
+#include "string.h"
 
 
 /* Define macros and function prototypes if needed */
 static void _on_uart_frame_received(uint16_t frame);
+static void _transmit_float_as_string(float value);
+static void _transmit_string(char string[10]);
 
 /* Declare global and volatile variables if needed */
 volatile float distance_var;
@@ -59,7 +62,8 @@ void main(void) {
     /* Initialize sensor (including ADC14 module) */
     initialize_gp2y0a21yk0f();
 
-    /* Call the initialization grading macro */
+    /* Call the initialization grading macro. Must be called after initializing all GPIOs,
+     * Timers, ADC, UART or other peripherals *right before the main while(1) loop */
     MACRO_LAB5_INIT();
 
 
@@ -79,7 +83,8 @@ void TA1_0_IRQHandler(void)
     distance_var = read_distance();
     // printf("%f cm\n", distance_var);
 
-    /* Call the ADC grading macro with the distance variable */
+    /* Call the ADC grading macro with the distance variable
+     * Must be called right after reading the ADC and converting the raw data to distance */
     MACRO_LAB5_ADC_EVENT(distance_var);
 
     /* Clear the Timer A1 Capture/Compare interrupt flag */
@@ -102,13 +107,12 @@ void EUSCIA0_IRQHandler(void)
     // No RXIFG check necessary, the interrupt handler gets called for each frame
     char frame = read_uart_frame();
 
-    /* Call the UART RX grading macro with the distance variable */
+    /* Call the UART RX grading macro with the distance variable.
+     * Must be called right after receiving a character via UART
+     */
     MACRO_LAB5_UART_RX_EVENT(distance_var);
 
     _on_uart_frame_received(frame);
-
-        /* Note: Call the UART TX grading macro after transmitting each character */
-        MACRO_LAB5_UART_TX_EVENT();
 }
 
 
@@ -121,8 +125,8 @@ static void _on_uart_frame_received(uint16_t frame) {
 
     switch(frame) {
         case '\r': {
-            transmit_float_as_string(distance_var);
-            transmit_string("\r\n");
+            _transmit_float_as_string(distance_var);
+            _transmit_string("\r\n");
             break;
         } default: {
             // ignoring any other characters
@@ -130,3 +134,24 @@ static void _on_uart_frame_received(uint16_t frame) {
         }
     }
 }
+
+static void _transmit_string(char* string) {
+    int i;
+    for(i = 0; i < strlen(string); i++) {
+        char character = *(string + i);
+        transmit_frame(character);
+
+        /* Note: Call the UART TX grading macro after transmitting each character */
+        MACRO_LAB5_UART_TX_EVENT();
+    }
+}
+
+static void _transmit_float_as_string(float value) {
+    char stringData[10];
+
+    int numChars = sprintf(stringData, "%.2f", value);
+    if(numChars > 0) {
+        _transmit_string(stringData);
+    }
+}
+
