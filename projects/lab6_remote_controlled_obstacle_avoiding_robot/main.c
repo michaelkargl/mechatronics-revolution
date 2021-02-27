@@ -11,19 +11,22 @@
 *******************************************************************************/
 
 /* Include header files */
+#include "string.h"
 #include <math.h>
+#include "pins.h"
 #include "driverlib.h"
 #include "mechrev.h"
 #include "switch_utils.h"
 #include "bumpers.h"
 #include "side_buttons.h"
-#include "pins.h"
 #include "led.h"
 #include "motor.h"
 #include "serial.h"
 
 /* Define macros and function prototypes if needed */
 static void _process_received_uart_frame(uint16_t frame);
+static void _transmit_string(char* string);
+static void _transmit_float_as_string(float value);
 
 /* Define configuration structs if needed */
 
@@ -155,9 +158,8 @@ static void _process_received_uart_frame(uint16_t frame)
 
     switch(frame) {
         case '\r': {
-            //_transmit_float_as_string(distance_var);
-            // _transmit_string("\r\n");
-
+            _transmit_float_as_string(distance_var);
+            _transmit_string("\r\n");
             /* Note: Call the UART TX grading macro after transmitting each character */
             MACRO_LAB6_UART_TX_EVENT();
             break;
@@ -192,3 +194,25 @@ static void _process_received_uart_frame(uint16_t frame)
     }
 }
 
+
+// TODO: Can be moved to serial.h. Placed here for easier / more secure grading
+static void _transmit_string(char* string) {
+    int i;
+    for(i = 0; i < strlen(string); i++) {
+        char character = *(string + i);
+        transmit_frame(character);
+
+        /* Note: Call the UART TX grading macro after transmitting each character */
+        MACRO_LAB5_UART_TX_EVENT();
+    }
+}
+
+// TODO: Can be moved to serial.h. Placed here for easier / more secure grading
+static void _transmit_float_as_string(float value) {
+    char stringData[10];
+
+    int numChars = sprintf(stringData, "%.2f", value);
+    if(numChars > 0) {
+        _transmit_string(stringData);
+    }
+}
