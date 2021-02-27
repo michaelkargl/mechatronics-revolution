@@ -42,6 +42,7 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="com.ti.ccstudio.buildDefinitions.MSP432_20.2.compilerID.INCLUDE_PATH.1340919426" name="Add dir to #include search path (--include_path, -I)" superClass="com.ti.ccstudio.buildDefinitions.MSP432_20.2.compilerID.INCLUDE_PATH" valueType="includePath">
 									<listOptionValue builtIn="false" value="${CCS_BASE_ROOT}/arm/include"/>
+									<listOptionValue builtIn="false" value="${workspace_loc:/${ProjName}/src/timer}"/>
 									<listOptionValue builtIn="false" value="${workspace_loc:/${ProjName}/src/communication}"/>
 									<listOptionValue builtIn="false" value="${workspace_loc:/${ProjName}/src/motor}"/>
 									<listOptionValue builtIn="false" value="${workspace_loc:/${ProjName}/src/led}"/>
