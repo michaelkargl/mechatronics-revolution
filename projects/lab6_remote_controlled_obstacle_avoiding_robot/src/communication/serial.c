@@ -12,8 +12,7 @@ static eUSCI_UART_Config _uart_config;
 // If transmit interrupt flag is 0, there is still data in the shift register
 bool can_transmit_frame() {
     // return transmit interrupt flag (TXIFG) is 1
-    //return ((UCA0IFG & 0x02) == 1);
-    return true;
+    return ((UCA0IFG & 0x02) == 1);
 }
 
 char read_uart_frame() {
