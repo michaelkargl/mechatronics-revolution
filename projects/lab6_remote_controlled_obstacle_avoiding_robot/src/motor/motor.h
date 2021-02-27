@@ -21,3 +21,4 @@ bool set_motor_speed(
 );
 
 bool stop_motors();
+void disconnect_motors();
