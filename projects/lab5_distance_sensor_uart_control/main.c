@@ -10,6 +10,7 @@
  * section (Section 5.6) of the Lab Assignment 5 document.
 *******************************************************************************/
 
+
 /* Include header files */
 #include <math.h>
 #include "driverlib.h"
@@ -25,8 +26,7 @@
 
 
 /* Define macros and function prototypes if needed */
-
-/* Define configuration structs if needed */
+static void _on_uart_frame_received(uint16_t frame);
 
 /* Declare global and volatile variables if needed */
 volatile float distance_var;
@@ -54,7 +54,7 @@ void main(void) {
     /* Initialize and enable UART EUSCI_A0 module */
     /* Initialize GPIOs P1.2 and P1.3 for UART receive and transmit functionality */
     /* Initialize UART RX Interrupt */
-    //initialize_uart();
+    initialize_uart();
 
     /* Initialize sensor (including ADC14 module) */
     initialize_gp2y0a21yk0f();
@@ -65,8 +65,6 @@ void main(void) {
 
     while(1)
     {
-        // without this, the interrupt would get stuck while waiting for measurements for unknown reasons
-        //read_distance();
     }
 }
 
@@ -77,10 +75,9 @@ void TA1_0_IRQHandler(void)
     _counter_ta1_0_interrupts++;
     toggle_red_led(_counter_ta1_0_interrupts % 2 == 0);
 
-    printf("Reading distance ");
-    double distance_var = read_distance();
-    printf("%f cm\n", distance_var);
-    //transmit_frame('.');
+    // printf("Reading distance ");
+    distance_var = read_distance();
+    // printf("%f cm\n", distance_var);
 
     /* Call the ADC grading macro with the distance variable */
     MACRO_LAB5_ADC_EVENT(distance_var);
@@ -108,22 +105,28 @@ void EUSCIA0_IRQHandler(void)
     /* Call the UART RX grading macro with the distance variable */
     MACRO_LAB5_UART_RX_EVENT(distance_var);
 
-    /* Design a code so that when the byte recevied through UART RX is a
-     * carriage return (HEX code 0x0D), convert the distance variable to
-     * ASCII characters using "sprintf" function and
-     * transmit those characters through UART TX.
-     */
-
-     transmit_frame(frame);
+    _on_uart_frame_received(frame);
 
         /* Note: Call the UART TX grading macro after transmitting each character */
         MACRO_LAB5_UART_TX_EVENT();
-
-    /* Append a carriage return character (0x0D) and a newline character (0x0A)
-     * at the end and transmit those characters through UART TX.
-     */
-
-    /* Clear the UART RX interrupt flag */
-
 }
 
+
+/* Design a code so that when the byte recevied through UART RX is a
+ * carriage return (HEX code 0x0D), convert the distance variable to
+ * ASCII characters using "sprintf" function and
+ * transmit those characters through UART TX.
+ */
+static void _on_uart_frame_received(uint16_t frame) {
+
+    switch(frame) {
+        case '\r': {
+            transmit_float_as_string(distance_var);
+            transmit_string("\r\n");
+            break;
+        } default: {
+            // ignoring any other characters
+            break;
+        }
+    }
+}
