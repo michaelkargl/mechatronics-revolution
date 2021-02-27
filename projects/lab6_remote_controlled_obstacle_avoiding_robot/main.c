@@ -92,19 +92,9 @@ void PORT4_IRQHandler(void)
     bool is_red_bumper_pressed = status & SWITCH_BUMPER_RED_LEFT || status & SWITCH_BUMPER_RED_RIGHT;
     bool is_green_bumper_pressed = status & SWITCH_BUMPER_GREEN_LEFT || status & SWITCH_BUMPER_GREEN_RIGHT;
     bool is_blue_bumper_pressed = status & SWITCH_BUMPER_BLUE_LEFT || status & SWITCH_BUMPER_BLUE_RIGHT;
-
     if(is_red_bumper_pressed || is_green_bumper_pressed || is_blue_bumper_pressed) {
         /* Change the drive mode of the robot to STOP according to the interrupt status */
-        // TODO: Implement Motor Stop => Meanwhile LED indicators will do
-
-        if (is_red_bumper_pressed) {
-
-        } else if(is_blue_bumper_pressed) {
-            set_motor_speed(BRUSHED_DC_LEFT, BACKWARD, 100);
-            set_motor_speed(BRUSHED_DC_LEFT, BACKWARD, 100);
-        } else {
-            stop_motors();
-        }
+        stop_motors();
 
         /* Call the Switch grading macro */
         MACRO_LAB6_SWITCH_EVENT();
