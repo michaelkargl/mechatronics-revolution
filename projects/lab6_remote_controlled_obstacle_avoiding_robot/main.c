@@ -97,8 +97,8 @@ void PORT4_IRQHandler(void)
         toggle_rgb_led(is_red_bumper_pressed, is_green_bumper_pressed, is_blue_bumper_pressed);
 
         if (is_red_bumper_pressed) {
-            set_motor_speed(FORWARD, 100);
-            set_motor_speed(BACKWARD, 100);
+            set_motor_speed(BRUSHED_DC_LEFT, FORWARD, 100);
+            set_motor_speed(BRUSHED_DC_LEFT, BACKWARD, 100);
         } else {
             stop_motors();
         }

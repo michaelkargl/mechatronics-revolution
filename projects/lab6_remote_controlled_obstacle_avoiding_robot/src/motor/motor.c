@@ -132,14 +132,29 @@ static bool _turn_motor_right(const enum motor_direction direction, const int_fa
 }
 
 void stop_motors() {
-    set_motor_speed(BACKWARD, 0);
-    set_motor_speed(BACKWARD, 0);
+    set_motor_speed(BRUSHED_DC_LEFT, BACKWARD, 0);
+    set_motor_speed(BRUSHED_DC_RIGHT, BACKWARD, 0);
 }
 
-void set_motor_speed(const enum motor_direction direction, const int_fast8_t speed_percent) {
+void set_motor_speed(
+        const enum motor motor,
+        const enum motor_direction direction,
+        const int_fast8_t speed_percent
+) {
     // printf(" Setting speed %i in direction %i\n", speed_percent, direction);
-    _turn_motor_left(direction, speed_percent);
-    _turn_motor_right(direction, speed_percent);
+    switch(motor) {
+        case BRUSHED_DC_LEFT: {
+            _turn_motor_left(direction, speed_percent);
+            break;
+        }
+        case BRUSHED_DC_RIGHT: {
+            _turn_motor_right(direction, speed_percent);
+            break;
+        } default: {
+            printf("Unable to set speed %i\% for unsupported motor %i", speed_percent, motor);
+            return;
+        }
+    }
 }
 
 void initialize_motor() {
