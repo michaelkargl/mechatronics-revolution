@@ -18,6 +18,7 @@
 #include "bumpers.h"
 #include "side_buttons.h"
 #include "pins.h"
+#include "led.h"
 
 /* Define macros and function prototypes if needed */
 
@@ -35,6 +36,9 @@ void main(void)
 
     /* Call the mechrev_setup function included in the mechrev.h header file */
     mechrev_setup();
+
+    /* Initialize debug LEDs */
+    initialize_onboard_leds();
 
     /* Initialize GPIOs P1.6 and P1.7 for Motor Driver IC Enable Pins */
 
@@ -74,16 +78,31 @@ void main(void)
 /* Interrupt Service Routine for PORT4 to handle Bump Sensors */
 void PORT4_IRQHandler(void)
 {
+    Interrupt_disableMaster();
+
+    switch_debounce();
+
     /* Check the interrupt status */
     uint32_t status = MAP_GPIO_getEnabledInterruptStatus(SWITCH_BUMPER_PORT);
 
-    /* Change the drive mode of the robot to STOP according to the interrupt status */
+    /* Change the color of LED2 according to the interrupt status */
+    bool is_red_bumper_pressed = status & SWITCH_BUMPER_RED_LEFT || status & SWITCH_BUMPER_RED_RIGHT;
+    bool is_green_bumper_pressed = status & SWITCH_BUMPER_GREEN_LEFT || status & SWITCH_BUMPER_GREEN_RIGHT;
+    bool is_blue_bumper_pressed = status & SWITCH_BUMPER_BLUE_LEFT || status & SWITCH_BUMPER_BLUE_RIGHT;
 
-    /* Call the Switch grading macro */
-    MACRO_LAB6_SWITCH_EVENT();
+    if(is_red_bumper_pressed || is_green_bumper_pressed || is_blue_bumper_pressed) {
+        /* Change the drive mode of the robot to STOP according to the interrupt status */
+        // TODO: Implement Motor Stop => Meanwhile LED indicators will do
+        toggle_rgb_led(is_red_bumper_pressed, is_green_bumper_pressed, is_blue_bumper_pressed);
+
+        /* Call the Switch grading macro */
+        MACRO_LAB6_SWITCH_EVENT();
+    }
+
 
     /* Clear the PORT4 interrupt flag */
     MAP_GPIO_clearInterruptFlag(SWITCH_BUMPER_PORT, status);
+    Interrupt_enableMaster();
 }
 
 
