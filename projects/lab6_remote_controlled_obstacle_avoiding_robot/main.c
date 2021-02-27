@@ -23,6 +23,7 @@
 #include "motor.h"
 #include "serial.h"
 #include "timer.h"
+#include "distance_sensor.h"
 
 /* Define macros and function prototypes if needed */
 static void _process_received_uart_frame(uint16_t frame);
@@ -53,11 +54,10 @@ void main(void)
     /* Enable interrupts for Bump Sensors' GPIOs */
     initialize_bumpers();
 
+    /* Initialize Timer A0 to generate PWM signals */
     /* Initialize GPIOs P1.6 and P1.7 for Motor Driver IC Enable Pins */
     /* Initialize GPIOs P2.4, P2.5, P2.6 and P2.7 for PWM functionality  */
     initialize_motor();
-
-    /* Initialize Timer A0 to generate PWM signals */
 
     /* Initialize GPIOs P1.2 and P1.3 for UART receive and transmit functionality */
     /* Initialize and enable UART EUSCI_A0 module */
@@ -68,6 +68,7 @@ void main(void)
     /* Initialize ADC14 module */
     /* Initialize Timer A1 to generate periodic interrupts for for ADC readings */
     initialize_adc_interrupt_timer();
+    initialize_gp2y0a21yk0f();
 
     /* Call the initialization grading macro */
     MACRO_LAB6_INIT();
@@ -115,7 +116,7 @@ void TA1_0_IRQHandler(void)
     // Convert the ADC result to the actual voltage, */
     // and then convert the voltage to the actural distance value in cm.
     // Note: Store the result in the "distance_var" variable
-    // distance_var = distance_var();
+    distance_var = read_distance();
 
     // Call the ADC grading macro with the distance variable
     MACRO_LAB6_ADC_EVENT(distance_var);
