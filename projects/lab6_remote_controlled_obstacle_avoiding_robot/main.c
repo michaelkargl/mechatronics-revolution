@@ -20,8 +20,10 @@
 #include "pins.h"
 #include "led.h"
 #include "motor.h"
+#include "serial.h"
 
 /* Define macros and function prototypes if needed */
+static void _process_received_uart_frame(uint16_t frame);
 
 /* Define configuration structs if needed */
 
@@ -38,25 +40,25 @@ void main(void)
     /* Call the mechrev_setup function included in the mechrev.h header file */
     mechrev_setup();
 
+    CS_setDCOFrequency(2E+6); // 2MHz
+
     /* Initialize debug LEDs */
     initialize_onboard_leds();
-
-    /* Initialize GPIOs P1.6 and P1.7 for Motor Driver IC Enable Pins */
 
     /* Initialize GPIOs P4.0, P4.2, P4.3, P4.5, P4.6 and P4.7 for Bump Sensors */
     /* Enable interrupts for Bump Sensors' GPIOs */
     initialize_bumpers();
 
+    /* Initialize GPIOs P1.6 and P1.7 for Motor Driver IC Enable Pins */
     /* Initialize GPIOs P2.4, P2.5, P2.6 and P2.7 for PWM functionality  */
     initialize_motor();
 
     /* Initialize Timer A0 to generate PWM signals */
 
     /* Initialize GPIOs P1.2 and P1.3 for UART receive and transmit functionality */
-
     /* Initialize and enable UART EUSCI_A0 module */
-
     /* Initialize UART RX Interrupt */
+    initialize_uart();
 
     /* Initialize GPIOs P6.1 for ADC functionality */
 
@@ -94,11 +96,9 @@ void PORT4_IRQHandler(void)
     if(is_red_bumper_pressed || is_green_bumper_pressed || is_blue_bumper_pressed) {
         /* Change the drive mode of the robot to STOP according to the interrupt status */
         // TODO: Implement Motor Stop => Meanwhile LED indicators will do
-        toggle_rgb_led(is_red_bumper_pressed, is_green_bumper_pressed, is_blue_bumper_pressed);
 
         if (is_red_bumper_pressed) {
-            set_motor_speed(BRUSHED_DC_LEFT, FORWARD, 100);
-            set_motor_speed(BRUSHED_DC_LEFT, FORWARD, 100);
+
         } else if(is_blue_bumper_pressed) {
             set_motor_speed(BRUSHED_DC_LEFT, BACKWARD, 100);
             set_motor_speed(BRUSHED_DC_LEFT, BACKWARD, 100);
@@ -110,7 +110,6 @@ void PORT4_IRQHandler(void)
         MACRO_LAB6_SWITCH_EVENT();
     }
 
-
     /* Clear the PORT4 interrupt flag */
     MAP_GPIO_clearInterruptFlag(SWITCH_BUMPER_PORT, status);
     Interrupt_enableMaster();
@@ -120,46 +119,86 @@ void PORT4_IRQHandler(void)
 /* Interrupt Service Routine for Timer A1 */
 void TA1_0_IRQHandler(void)
 {
-    /* Toggle an ADC conversion, wait for the results and read the ADC module */
-
-    /* Convert the ADC result to the actual voltage, */
-    /* and then convert the voltage to the actural distance value in cm. */
-    /* Note: Store the result in the "distance_var" variable */
-
+    // Toggle an ADC conversion, wait for the results and read the ADC module
     // distance_var = ...
+    // Convert the ADC result to the actual voltage, */
+    // and then convert the voltage to the actural distance value in cm.
+    // Note: Store the result in the "distance_var" variable
+    // distance_var = distance_var();
 
-    /* Call the ADC grading macro with the distance variable */
+    // Call the ADC grading macro with the distance variable
     MACRO_LAB6_ADC_EVENT(distance_var);
 
-    /* If the distance is smaller that 20 cm, change the drive mode of the robot to STOP */
+    // If the distance is smaller that 20 cm, change the drive mode of the robot to STOP
+    // if(distance_var < 10) {
+    //    stop_motors();
+    //}
 
-    /* Clear the Timer A1 Capture/Compare interrupt flag */
-
+    // Clear the Timer A1 Capture/Compare interrupt flag
+    // Timer_A_clearCaptureCompareInterrupt(TIMER_A1_BASE, TIMER_A_CAPTURECOMPARE_REGISTER_0);
 }
 
 
 /* Interrupt Service Routine for UART */
 void EUSCIA0_IRQHandler(void)
 {
-    /* Read the received data from UART RX */
+    // Read the received data from UART RX
+    // No RXIFG check necessary, the interrupt handler gets called for each frame
+    uint16_t frame = read_uart_frame();
 
-    /* Call the UART RX grading macro with the distance variable */
+    // Call the UART RX grading macro with the distance variable
     MACRO_LAB6_UART_RX_EVENT(distance_var);
 
-    /* Change the drive mode of the robot based on the received data (FWD, BKWD, RIGHT, LEFT, STOP) */
-
-    /* If the byte recevied through UART RX is a carriage return (HEX code 0x0D),
-     * convert the distance variable to ASCII characters using "sprintf"
-     * function and transmit those characters through UART TX.
-     */
-
-        /* Note: Call the UART TX grading macro after transmitting each character */
-        MACRO_LAB6_UART_TX_EVENT();
-
-    /* Append a carriage return character (0x0D) and a newline character (0x0A)
-     * at the end and transmit those characters through UART TX.
-     */
-
-    /* Clear the UART RX interrupt flag */
-
+    // Change the drive mode of the robot based on the received data (FWD, BKWD, RIGHT, LEFT, STOP)
+    _process_received_uart_frame(frame);
 }
+
+
+/* Design a code so that when the byte recevied through UART RX is a
+ * carriage return (HEX code 0x0D), convert the distance variable to
+ * ASCII characters using "sprintf" function and
+ * transmit those characters through UART TX.
+ */
+static void _process_received_uart_frame(uint16_t frame)
+{
+    printf("Received frame: %i (%c)", frame, (char)frame);
+
+    switch(frame) {
+        case '\r': {
+            //_transmit_float_as_string(distance_var);
+            // _transmit_string("\r\n");
+
+            /* Note: Call the UART TX grading macro after transmitting each character */
+            MACRO_LAB6_UART_TX_EVENT();
+            break;
+        } case 'w': {
+            set_motor_speed(BRUSHED_DC_LEFT, FORWARD, 100);
+            set_motor_speed(BRUSHED_DC_RIGHT, FORWARD, 100);
+            toggle_rgb_led(true, false, false);
+            break;
+        } case 'a': {
+            set_motor_speed(BRUSHED_DC_LEFT, FORWARD, 50);
+            set_motor_speed(BRUSHED_DC_RIGHT, FORWARD, 100);
+            toggle_rgb_led(false, true, false);
+            break;
+        } case 's': {
+            stop_motors();
+            toggle_rgb_led(false, false, false);
+            break;
+        } case 'd': {
+           set_motor_speed(BRUSHED_DC_LEFT, FORWARD, 100);
+           set_motor_speed(BRUSHED_DC_RIGHT, FORWARD, 50);
+           toggle_rgb_led(false, false, true);
+           break;
+        } case 'z': {
+            set_motor_speed(BRUSHED_DC_LEFT, BACKWARD, 100);
+            set_motor_speed(BRUSHED_DC_RIGHT, BACKWARD, 100);
+            toggle_rgb_led(true, false, false);
+            break;
+        } default: {
+            // ignoring any other characters
+            break;
+        }
+    }
+}
+
