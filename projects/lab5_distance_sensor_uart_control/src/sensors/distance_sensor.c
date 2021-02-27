@@ -1,8 +1,29 @@
 #include "stdio.h"
 #include "driverlib.h"
 #include "adc14.h"
+#include "math.h"
 
-static void _configure_adc() {
+static double _convert_to_distance(uint16_t adc_reading);
+static void _wait_until_adc14_ready();
+
+
+static double _convert_to_distance(uint16_t adc_reading) {
+    double voltage = adc_reading * (3.3/1023.0);
+    double distance = 27.726 * pow(voltage,-1.2045);
+
+    return distance;
+}
+
+static void _wait_until_adc14_ready() {
+    if(ADC14_isBusy()) {
+        while(ADC14_isBusy()){
+            printf(".");
+        }
+    }
+}
+
+void initialize_gp2y0a21yk0f() {
+    printf("Configuring gp2y0a21yk0f distance sensor\n");
     printf("Configuring analog to digital converter\n");
 
     // Configure pin as ADC input pin
@@ -30,35 +51,20 @@ static void _configure_adc() {
             ADC_INPUT_A14,
             ADC_NONDIFFERENTIAL_INPUTS);
 
-    // Enable conversion by setting the ENC bit
-    ADC14_enableConversion();
-
     // We want to ask the ADC for conversion
     ADC14_enableSampleTimer(ADC_MANUAL_ITERATION);
+
+    // Enable conversion by setting the ENC bit
+    ADC14_enableConversion();
 }
 
-static void _wait_until_adc14_ready() {
-    if(ADC14_isBusy()) {
-        printf("ADC14 is busy. Retrying");
-        while(ADC14_isBusy()){
-            printf(".");
-        }
-        printf("\n");
-    }
-}
-
-void initialize_gp2y0a21yk0f() {
-    printf("Configuring gp2y0a21yk0f distance sensor");
-    _configure_adc();
-}
-
-uint16_t read_distance() {
+double read_distance() {
     ADC14_toggleConversionTrigger();
 
-    while(ADC14_isBusy());
+    _wait_until_adc14_ready();
 
-//    _wait_until_adc14_ready();
+    uint16_t adc_reading = (uint16_t)ADC14_getResult(ADC_MEM0);
+    double distance_reading = _convert_to_distance(adc_reading);
 
-    return (uint16_t)ADC14_getResult(ADC_MEM0);
+    return distance_reading;
 }
-
