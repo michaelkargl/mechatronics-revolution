@@ -2,6 +2,7 @@
 #include "uart.h"
 #include "string.h"
 #include "stdio.h"
+#include "led.h"
 
 // https://learning.edx.org/course/course-v1:GTx+mechatronics+3T2019/block-v1:GTx+mechatronics+3T2019+type@sequential+block@7d7657819d16468e917a924db3dfdabe/block-v1:GTx+mechatronics+3T2019+type@vertical+block@1e5e13b8979c4924bcee28de62def5a7
 
@@ -16,22 +17,28 @@ bool can_transmit_frame() {
 }
 
 char read_uart_frame() {
+    toggle_red_led(!is_red_led_on());
+
     // Read receive buffer register
     // Reading _automatically_ resets the transmit interrupt flag, triggering the collection of the next byte
     char frame = UART_receiveData(EUSCI_A0_BASE);
+
     return frame;
 }
 
 void transmit_frame(uint_fast8_t frame) {
+    toggle_red_led(!is_red_led_on());
+
     if(!can_transmit_frame()) {
         printf("Retrying");
         while(!can_transmit_frame()) {
-            printf(".");
+            toggle_red_led(!is_red_led_on());
         }
         printf("\n");
     }
 
     UART_transmitData(EUSCI_A0_BASE, frame);
+    toggle_red_led(false);
 }
 
 static void _configure_uart() {
@@ -67,6 +74,8 @@ static void _configure_uart() {
  */
  void initialize_uart() {
     printf("Initialize UART serial communications.");
+
+    initialize_onboard_leds();
 
     // Enable TX/RX pins
     GPIO_setAsPeripheralModuleFunctionInputPin(
