@@ -22,6 +22,7 @@
 #include "led.h"
 #include "motor.h"
 #include "serial.h"
+#include "timer.h"
 
 /* Define macros and function prototypes if needed */
 static void _process_received_uart_frame(uint16_t frame);
@@ -66,6 +67,7 @@ void main(void)
     /* Initialize GPIOs P6.1 for ADC functionality */
     /* Initialize ADC14 module */
     /* Initialize Timer A1 to generate periodic interrupts for for ADC readings */
+    initialize_adc_interrupt_timer();
 
     /* Call the initialization grading macro */
     MACRO_LAB6_INIT();
