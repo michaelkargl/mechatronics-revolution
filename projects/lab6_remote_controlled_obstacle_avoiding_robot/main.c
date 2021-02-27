@@ -126,7 +126,7 @@ void TA1_0_IRQHandler(void)
     //}
 
     // Clear the Timer A1 Capture/Compare interrupt flag
-    // Timer_A_clearCaptureCompareInterrupt(TIMER_A1_BASE, TIMER_A_CAPTURECOMPARE_REGISTER_0);
+    Timer_A_clearCaptureCompareInterrupt(TIMER_A1_BASE, TIMER_A_CAPTURECOMPARE_REGISTER_0);
 }
 
 
