@@ -14,9 +14,10 @@ enum motor {
 
 void initialize_motor();
 
-void set_motor_speed(
+bool set_motor_speed(
     const enum motor motor,
     const enum motor_direction direction,
     int_fast8_t speed_percent
 );
-void stop_motors();
+
+bool stop_motors();
