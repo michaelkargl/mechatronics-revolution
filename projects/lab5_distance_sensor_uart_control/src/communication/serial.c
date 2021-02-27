@@ -1,6 +1,7 @@
 #include "serial.h"
 #include "uart.h"
-
+#include "string.h"
+#include "stdio.h"
 
 // https://learning.edx.org/course/course-v1:GTx+mechatronics+3T2019/block-v1:GTx+mechatronics+3T2019+type@sequential+block@7d7657819d16468e917a924db3dfdabe/block-v1:GTx+mechatronics+3T2019+type@vertical+block@1e5e13b8979c4924bcee28de62def5a7
 
@@ -31,6 +32,23 @@ void transmit_frame(uint_fast8_t frame) {
     }
 
     UART_transmitData(EUSCI_A0_BASE, frame);
+}
+
+void transmit_string(char string[10]) {
+    int i;
+    for(i = 0; i < strlen(string); i++) {
+        char character = *(string + i);
+        transmit_frame(character);
+    }
+}
+
+void transmit_float_as_string(float value) {
+    char stringData[10];
+
+    int numChars = sprintf(stringData, "%.2f", value);
+    if(numChars > 0) {
+        transmit_string(stringData);
+    }
 }
 
 
