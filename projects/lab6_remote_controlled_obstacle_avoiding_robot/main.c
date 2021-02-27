@@ -44,7 +44,7 @@ void main(void)
     /* Call the mechrev_setup function included in the mechrev.h header file */
     mechrev_setup();
 
-    CS_setDCOFrequency(2E+6); // 2MHz
+    set_dco_frequency(2);
 
     /* Initialize debug LEDs */
     initialize_onboard_leds();

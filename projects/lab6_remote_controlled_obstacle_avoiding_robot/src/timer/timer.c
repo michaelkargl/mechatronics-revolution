@@ -15,11 +15,14 @@ static void _configure_upmode_timer(Timer_A_UpModeConfig* config) {
     config->timerClear = TIMER_A_DO_CLEAR;
 }
 
+
+void set_dco_frequency(const uint8_t mhz) {
+    // Configuring in Up mode with upper limit
+    CS_setDCOFrequency(mhz * 1000000); // 2MHz
+}
+
 void initialize_adc_interrupt_timer() {
     printf("Initializing interrupt timer for ADC");
-
-    // Configuring in Up mode with upper limit
-    CS_setDCOFrequency(2E+6); // 2MHz
 
     // Tie SMCLK to DCO
     CS_initClockSignal(CS_SMCLK, CS_DCOCLK_SELECT, CS_CLOCK_DIVIDER_1);
