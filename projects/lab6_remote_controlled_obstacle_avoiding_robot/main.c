@@ -19,6 +19,7 @@
 #include "side_buttons.h"
 #include "pins.h"
 #include "led.h"
+#include "motor.h"
 
 /* Define macros and function prototypes if needed */
 
@@ -43,11 +44,11 @@ void main(void)
     /* Initialize GPIOs P1.6 and P1.7 for Motor Driver IC Enable Pins */
 
     /* Initialize GPIOs P4.0, P4.2, P4.3, P4.5, P4.6 and P4.7 for Bump Sensors */
+    /* Enable interrupts for Bump Sensors' GPIOs */
     initialize_bumpers();
 
-    /* Enable interrupts for Bump Sensors' GPIOs */
-
     /* Initialize GPIOs P2.4, P2.5, P2.6 and P2.7 for PWM functionality  */
+    initialize_motor();
 
     /* Initialize Timer A0 to generate PWM signals */
 
@@ -94,6 +95,13 @@ void PORT4_IRQHandler(void)
         /* Change the drive mode of the robot to STOP according to the interrupt status */
         // TODO: Implement Motor Stop => Meanwhile LED indicators will do
         toggle_rgb_led(is_red_bumper_pressed, is_green_bumper_pressed, is_blue_bumper_pressed);
+
+        if (is_red_bumper_pressed) {
+            set_motor_speed(FORWARD, 100);
+            set_motor_speed(BACKWARD, 100);
+        } else {
+            stop_motors();
+        }
 
         /* Call the Switch grading macro */
         MACRO_LAB6_SWITCH_EVENT();
