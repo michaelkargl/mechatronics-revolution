@@ -1,0 +1,13 @@
+                                                                                                                                                                                             
+    Grading Report:                                                                                                                                                                          
+                                                                                                                                                                                             
+                                                                                                                                                                                             
+    [Executed at: Sat Feb 27 1:03:06 PST 2021]                                                                                                                                               
+                                                                                                                                                                                             
+    Initialization: Pass                                                                                                                                                                     
+                                                                                                                                                                                             
+    Init:      10 / 10                                                                                                                                                                       
+    ADC/TIMER: 45 / 45                                                                                                                                                                       
+    UART:      45 / 45                                                                                                                                                                       
+                                                                                                                                                                                             
+    Final Grade: 100 / 100                                                                                                                                                   
