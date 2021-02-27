@@ -33,6 +33,10 @@ bool toggle_rgb_led(bool r, bool g, bool b) {
         && _toggle_led(LED_RGB_PORT, LED_RGB_BLUE_PIN, b);
 }
 
+bool is_red_led_on() {
+    return is_led_on(LED_RED_PORT, LED_RED_PIN);
+}
+
 bool toggle_red_led(bool state) {
     return _toggle_led(LED_RED_PORT, LED_RED_PIN, state);
 }
