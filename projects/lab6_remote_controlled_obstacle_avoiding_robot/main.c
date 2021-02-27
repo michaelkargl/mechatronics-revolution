@@ -121,10 +121,10 @@ void TA1_0_IRQHandler(void)
     // Call the ADC grading macro with the distance variable
     MACRO_LAB6_ADC_EVENT(distance_var);
 
-    // TODO: If the distance is smaller that 20 cm, change the drive mode of the robot to STOP
-    // if(distance_var < 10) {
-    //    stop_motors();
-    //}
+    // If the distance is smaller that 20 cm, change the drive mode of the robot to STOP
+    if(distance_var < 20) {
+        stop_motors();
+    }
 
     // Clear the Timer A1 Capture/Compare interrupt flag
     Timer_A_clearCaptureCompareInterrupt(TIMER_A1_BASE, TIMER_A_CAPTURECOMPARE_REGISTER_0);
