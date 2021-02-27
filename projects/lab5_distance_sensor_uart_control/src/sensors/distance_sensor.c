@@ -17,7 +17,7 @@ static double _convert_to_distance(uint16_t adc_reading) {
 static void _wait_until_adc14_ready() {
     if(ADC14_isBusy()) {
         while(ADC14_isBusy()){
-            printf(".");
+            // printf(".");
         }
     }
 }
