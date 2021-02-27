@@ -14,6 +14,10 @@
 #include <math.h>
 #include "driverlib.h"
 #include "mechrev.h"
+#include "switch_utils.h"
+#include "bumpers.h"
+#include "side_buttons.h"
+#include "pins.h"
 
 /* Define macros and function prototypes if needed */
 
@@ -35,6 +39,7 @@ void main(void)
     /* Initialize GPIOs P1.6 and P1.7 for Motor Driver IC Enable Pins */
 
     /* Initialize GPIOs P4.0, P4.2, P4.3, P4.5, P4.6 and P4.7 for Bump Sensors */
+    initialize_bumpers();
 
     /* Enable interrupts for Bump Sensors' GPIOs */
 
@@ -70,6 +75,7 @@ void main(void)
 void PORT4_IRQHandler(void)
 {
     /* Check the interrupt status */
+    uint32_t status = MAP_GPIO_getEnabledInterruptStatus(SWITCH_BUMPER_PORT);
 
     /* Change the drive mode of the robot to STOP according to the interrupt status */
 
@@ -77,7 +83,7 @@ void PORT4_IRQHandler(void)
     MACRO_LAB6_SWITCH_EVENT();
 
     /* Clear the PORT4 interrupt flag */
-
+    MAP_GPIO_clearInterruptFlag(SWITCH_BUMPER_PORT, status);
 }
 
 
