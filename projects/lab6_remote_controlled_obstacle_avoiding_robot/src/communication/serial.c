@@ -30,7 +30,9 @@ void transmit_frame(uint_fast8_t frame) {
     toggle_red_led(!is_red_led_on());
 
     if(!can_transmit_frame()) {
+        printf("Can't transmit frame yet, waiting...");
         while(!can_transmit_frame()) {
+            printf(".");
             toggle_red_led(!is_red_led_on());
         }
     }
@@ -44,11 +46,12 @@ static void _configure_uart() {
 
     _uart_config.selectClockSource = EUSCI_A_UART_CLOCKSOURCE_SMCLK;
 
-    // Set register values for baud rate selection 2MHz with Baud rate 9600bps
-    // https://software-dl.ti.com/msp430/msp430_public_sw/mcu/msp430/MSP430BaudRateConverter/index.html
-    _uart_config.clockPrescalar = 13;
-    _uart_config.firstModReg    = 0;
-    _uart_config.secondModReg   = 69;
+    // Set register values for baud rate selection 2MHz with Baud rate 9600bpsq
+    // Frequency is configured in main. From this frequency, the correct fractions are calculated to produce the
+    // desired baudrate. https://software-dl.ti.com/msp430/msp430_public_sw/mcu/msp430/MSP430BaudRateConverter/index.html
+    _uart_config.clockPrescalar = 78;
+    _uart_config.firstModReg    = 2;
+    _uart_config.secondModReg   = 0;
 
     _uart_config.parity = EUSCI_A_UART_NO_PARITY;
     _uart_config.msborLsbFirst = EUSCI_A_UART_LSB_FIRST;

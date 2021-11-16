@@ -66,7 +66,7 @@ static bool _spin_while_right_button_pressed() {
     }
     switch_debounce();
 
-    set_motor_speed(FORWARD, 0);
+    set_motor_speed(BACKWARD, 0);
 
     _next_speed_step();
 }

@@ -45,7 +45,7 @@ void main(void)
     /* Call the mechrev_setup function included in the mechrev.h header file */
     mechrev_setup();
 
-    set_dco_frequency(2);
+    set_dco_frequency(12);
 
     /* Initialize debug LEDs */
     initialize_onboard_leds();
@@ -71,7 +71,7 @@ void main(void)
     initialize_gp2y0a21yk0f();
 
     /* Call the initialization grading macro */
-    MACRO_LAB6_INIT();
+    //MACRO_LAB6_INIT();
 
     while(1)
     {
@@ -99,7 +99,7 @@ void PORT4_IRQHandler(void)
         stop_motors();
 
         /* Call the Switch grading macro */
-        MACRO_LAB6_SWITCH_EVENT();
+        //MACRO_LAB6_SWITCH_EVENT();
     }
 
     /* Clear the PORT4 interrupt flag */
@@ -119,7 +119,8 @@ void TA1_0_IRQHandler(void)
     distance_var = read_distance();
 
     // Call the ADC grading macro with the distance variable
-    MACRO_LAB6_ADC_EVENT(distance_var);
+    //MACRO_LAB6_ADC_EVENT(distance_var);
+   _transmit_string(".");
 
     // If the distance is smaller that 20 cm, change the drive mode of the robot to STOP
     if(distance_var < 20) {
@@ -139,7 +140,7 @@ void EUSCIA0_IRQHandler(void)
     uint16_t frame = read_uart_frame();
 
     // Call the UART RX grading macro with the distance variable
-    MACRO_LAB6_UART_RX_EVENT(distance_var);
+    //MACRO_LAB6_UART_RX_EVENT(distance_var);
 
     // Change the drive mode of the robot based on the received data (FWD, BKWD, RIGHT, LEFT, STOP)
     _process_received_uart_frame(frame);
@@ -153,7 +154,7 @@ void EUSCIA0_IRQHandler(void)
  */
 static void _process_received_uart_frame(uint16_t frame)
 {
-    //printf("Received frame: %i (%c)", frame, (char)frame);
+    printf("Received frame: %i (%c)", frame, (char)frame);
 
     switch(frame) {
         case '\r': {
@@ -161,8 +162,9 @@ static void _process_received_uart_frame(uint16_t frame)
             _transmit_string("\r\n");
             break;
         } case 'w': {
-            set_motor_speed(BRUSHED_DC_LEFT, FORWARD, 100);
             set_motor_speed(BRUSHED_DC_RIGHT, FORWARD, 100);
+            set_motor_speed(BRUSHED_DC_LEFT, FORWARD, 100);
+
             toggle_rgb_led(true, false, false);
             break;
         } case 'a': {
