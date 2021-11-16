@@ -12,10 +12,9 @@
 //       order a new board... from america... 4 days before course ends... thanks.
 //       So now you know why this code is a bit hackier for grading purposes
 
+
 static Timer_A_PWMConfig _timer_config_motor_left1;
 static Timer_A_PWMConfig _timer_config_motor_left2;
-static Timer_A_PWMConfig _timer_config_motor_right1;
-static Timer_A_PWMConfig _timer_config_motor_right2;
 static Timer_A_PWMConfig _timer_config_motor_grading1;
 static Timer_A_PWMConfig _timer_config_motor_grading2;
 
@@ -67,10 +66,35 @@ static void _setup_pwm_timer()
     Timer_A_generatePWM(TIMER_A0_BASE, &_timer_config_motor_grading2);
 }
 
+static void _adjust_duty_cycle(volatile uint16_t* timer_register, const uint_fast16_t duty_cycle) {
+    // The driverlib macro TA0CCR3 is just a macro for assigning a value to a dereferenced register address
+    // TA0CCR3 = duty_cycle;
+
+    // careful when enabling this, printf has a serious performance impact and makes wheels turn out of sync
+    // printf("Adjusting duty cycle of %p from %i -> %i\n", timer_register, *timer_register, duty_cycle);
+    *timer_register = duty_cycle;
+}
+
+/***
+ * Incrementally decrease of increase the specified registers duty cycle.
+ * This will not only provide a smooth transition between states but also act as a safe guard to
+ * lessen inductive spikes between sudden changes in direction. This will decrease the load the flyback
+ * diodes have to distribute and gradually phase out built up current.
+ */
+static void _adjust_duty_cycle_smoothly(volatile uint16_t* timer_register, const uint_fast16_t duty_cycle) {
+   while (*timer_register != duty_cycle) {
+        _adjust_duty_cycle(
+            timer_register,
+            *timer_register > duty_cycle ? *timer_register-1 : *timer_register+1
+        );
+   }
+}
+
 static uint_fast16_t _calculate_duty_cycle(Timer_A_PWMConfig *config, int8_t percent)
 {
     return (config->timerPeriod / 100) * percent;
 }
+
 
 static bool _turn_motor_left(const enum motor_direction direction, const int_fast8_t speed_percent)
 {
@@ -78,14 +102,16 @@ static bool _turn_motor_left(const enum motor_direction direction, const int_fas
     {
     case FORWARD:
     {
-        TA0CCR1 = _calculate_duty_cycle(&_timer_config_motor_left1, speed_percent);
-        TA0CCR2 = 0;
+        uint_fast16_t duty_cycle = _calculate_duty_cycle(&_timer_config_motor_left1, speed_percent);
+        _adjust_duty_cycle_smoothly(&TA0CCR1, duty_cycle);
+        _adjust_duty_cycle_smoothly(&TA0CCR2, 0);
         return true;
     }
     case BACKWARD:
     {
-        TA0CCR1 = 0;
-        TA0CCR2 = _calculate_duty_cycle(&_timer_config_motor_left2, speed_percent);
+        uint_fast16_t duty_cycle = _calculate_duty_cycle(&_timer_config_motor_left2, speed_percent);
+        _adjust_duty_cycle_smoothly(&TA0CCR1, 0);
+        _adjust_duty_cycle_smoothly(&TA0CCR2, duty_cycle);
         return true;
     }
     default:
@@ -100,23 +126,25 @@ static bool _turn_motor_right(const enum motor_direction direction, const int_fa
 {
     switch (direction)
     {
-    case FORWARD:
-    {
-        TA0CCR3 = _calculate_duty_cycle(&_timer_config_motor_grading1, speed_percent);
-        TA0CCR4 = 0;
-        return true;
-    }
-    case BACKWARD:
-    {
-        TA0CCR3 = 0;
-        TA0CCR4 = _calculate_duty_cycle(&_timer_config_motor_grading2, speed_percent);
-        return true;
-    }
-    default:
-    {
-        printf("Error: Unable to turn motor in unsupported direction %i\n", direction);
-        return false;
-    }
+        case FORWARD:
+        {
+            uint_fast16_t duty_cycle = _calculate_duty_cycle(&_timer_config_motor_grading1, speed_percent);
+            _adjust_duty_cycle_smoothly(&TA0CCR3, duty_cycle);
+            _adjust_duty_cycle_smoothly(&TA0CCR4, 0);
+            return true;
+        }
+        case BACKWARD:
+        {
+            uint_fast16_t duty_cycle = _calculate_duty_cycle(&_timer_config_motor_grading2, speed_percent);
+            _adjust_duty_cycle_smoothly(&TA0CCR3, 0);
+            _adjust_duty_cycle_smoothly(&TA0CCR4, duty_cycle);
+            return true;
+        }
+        default:
+        {
+            printf("Error: Unable to turn motor in unsupported direction %i\n", direction);
+            return false;
+        }
     }
 }
 
