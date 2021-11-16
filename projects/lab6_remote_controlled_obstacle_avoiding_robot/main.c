@@ -156,7 +156,7 @@ void EUSCIA0_IRQHandler(void)
  */
 static void _process_received_uart_frame(uint16_t frame)
 {
-    printf("Received frame: %i (%c)", frame, (char) frame);
+    printf("Received frame: %i (%c)\n", frame, (char) frame);
 
     switch (frame)
     {
