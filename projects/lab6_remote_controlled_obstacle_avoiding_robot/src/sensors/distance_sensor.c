@@ -6,23 +6,27 @@
 static double _convert_to_distance(uint16_t adc_reading);
 static void _wait_until_adc14_ready();
 
-
-static double _convert_to_distance(uint16_t adc_reading) {
-    double voltage = adc_reading * (3.3/1023.0);
-    double distance = 27.726 * pow(voltage,-1.2045);
+static double _convert_to_distance(uint16_t adc_reading)
+{
+    double voltage = adc_reading * (3.3 / 1023.0);
+    double distance = 27.726 * pow(voltage, -1.2045);
 
     return distance;
 }
 
-static void _wait_until_adc14_ready() {
-    if(ADC14_isBusy()) {
-        while(ADC14_isBusy()){
+static void _wait_until_adc14_ready()
+{
+    if (ADC14_isBusy())
+    {
+        while (ADC14_isBusy())
+        {
             // printf(".");
         }
     }
 }
 
-void initialize_gp2y0a21yk0f() {
+void initialize_gp2y0a21yk0f()
+{
     printf("Configuring gp2y0a21yk0f distance sensor\n");
     printf("Configuring analog to digital converter\n");
 
@@ -30,8 +34,7 @@ void initialize_gp2y0a21yk0f() {
     MAP_GPIO_setAsPeripheralModuleFunctionInputPin(
         GPIO_PORT_P6,
         GPIO_PIN1,
-        GPIO_TERTIARY_MODULE_FUNCTION
-    );
+        GPIO_TERTIARY_MODULE_FUNCTION);
     MAP_ADC14_enableModule();
 
     ADC14_setResolution(ADC_10BIT);
@@ -46,10 +49,10 @@ void initialize_gp2y0a21yk0f() {
     // REf select: selects voltage range. Default on LaunchPad is 0-2.5V (ADC_VREFPOS_AVCC_VREFNEG_VSS)
     // Channel select: which ADC channel to send results to
     ADC14_configureConversionMemory(
-            ADC_MEM0,
-            ADC_VREFPOS_AVCC_VREFNEG_VSS,
-            ADC_INPUT_A14,
-            ADC_NONDIFFERENTIAL_INPUTS);
+        ADC_MEM0,
+        ADC_VREFPOS_AVCC_VREFNEG_VSS,
+        ADC_INPUT_A14,
+        ADC_NONDIFFERENTIAL_INPUTS);
 
     // We want to ask the ADC for conversion
     ADC14_enableSampleTimer(ADC_MANUAL_ITERATION);
@@ -58,7 +61,8 @@ void initialize_gp2y0a21yk0f() {
     ADC14_enableConversion();
 }
 
-double read_distance() {
+double read_distance()
+{
     ADC14_toggleConversionTrigger();
 
     _wait_until_adc14_ready();
