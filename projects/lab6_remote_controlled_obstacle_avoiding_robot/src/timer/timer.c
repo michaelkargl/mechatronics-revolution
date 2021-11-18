@@ -5,23 +5,24 @@
 
 static Timer_A_UpModeConfig _timer_upmode_config;
 
-
-static void _configure_upmode_timer(Timer_A_UpModeConfig* config) {
+static void _configure_upmode_timer(Timer_A_UpModeConfig *config)
+{
     config->clockSource = TIMER_A_CLOCKSOURCE_SMCLK;
     config->clockSourceDivider = TIMER_A_CLOCKSOURCE_DIVIDER_32;
-    config->timerPeriod = 31250;                                          // Placed in TAxCCR0
-    config->timerInterruptEnable_TAIE = TIMER_A_TAIE_INTERRUPT_DISABLE;   // Disable rollover intterupt
+    config->timerPeriod = 31250;                                        // Placed in TAxCCR0
+    config->timerInterruptEnable_TAIE = TIMER_A_TAIE_INTERRUPT_DISABLE; // Disable rollover intterupt
     config->captureCompareInterruptEnable_CCR0_CCIE = TIMER_A_CCIE_CCR0_INTERRUPT_ENABLE;
     config->timerClear = TIMER_A_DO_CLEAR;
 }
 
-
-void set_dco_frequency(const uint8_t mhz) {
+void set_dco_frequency(const uint8_t mhz)
+{
     // Configuring in Up mode with upper limit
     CS_setDCOFrequency(mhz * 1000000); // 2MHz
 }
 
-void initialize_adc_interrupt_timer() {
+void initialize_adc_interrupt_timer()
+{
     printf("Initializing interrupt timer for ADC");
 
     // Tie SMCLK to DCO

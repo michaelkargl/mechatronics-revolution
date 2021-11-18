@@ -11,9 +11,42 @@ PWM/Encoder: 80 / 90
 
 Final Grade: 90 / 100
 
-Unfortunately a short broke the right motor. According to the multimeter, the 
-circuit and logic is working (hence the 90/100 score) but the motor isn't spinning.
-Lessons learned: 
-  * Safety first
-  * Always turn off the device while wiring 
-  * stay calm and dont rush whlie handling electricity
+
+Notes [Tue Feb 23 11:04:31 PST 2021]
+==========================================================
+
+    Unfortunately a short circuite broke the right motor
+    
+    According to the multimeter, the circuit and logic is working (hence the 90/100 score) 
+    but the motor isn't spinning.
+
+    Lessons learned: 
+      * Safety first
+      * Always turn off the device while wiring
+      * stay calm and dont rush while handling electricity
+
+
+Update [Thu Nov 18 12:23:24 PST 2021]:
+==========================================================
+
+    Finally had the time to revisit the mechkit
+  
+    As the MCU was running extremely hot everytime it was turned on, I've reordered 
+    additional parts and repaced the MSP432 MCU and most of the parts to prevent 
+    accidental fires.
+
+    * Tested the breadboard through croco clamps and a multimeter. It was highly unreliable and got replaced.
+    * Each of the glue-gun testing-probe-pins have been replaced with relyable male headers as it made me 
+      nervous to have metal corocodile headers dangling about in such confined spaces. 
+      You never really know where it is gonna dangle and what it'll touch. It is made of conductive metal after all.
+      * Soldered male pin to 9V battery power supply
+      * Soldered male pins to anode/cathode of left and right motors
+    * Took some time to understand flyback diodes and why they are important (very important)
+      * See: https://gitlab.com/ohsnaparts/osasoftworks/education/mechatronics-revolution/-/issues/37
+    * Took the the time to do a step by step TDR (test driven rewiring)
+      * The MCU does not get hot at all
+      * The motors are spinning relyably
+      * Distance sensors are reporting sensible data
+
+    As all the grading macros have already been cleaned out (printf is slow) I'll leave it as it is and call it a victory.
+    It is safe to say that finally the missing 10 points have been reclaimed :)

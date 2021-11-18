@@ -40,7 +40,7 @@ int main(void)
     MAP_GPIO_setAsOutputPin(GPIO_PORT_P2,LEDS);
     MAP_GPIO_setOutputLowOnPin(GPIO_PORT_P2, LEDS);
 
-    MAP_Timer_A_configureUpMode(TIMER_A0_BASE,&upConfig_0);
+    MAP_Timer_A_configureUpMode(TIMER_A0_BASE, &upConfig_0);
 
     MAP_Interrupt_enableInterrupt(INT_TA0_0);
 

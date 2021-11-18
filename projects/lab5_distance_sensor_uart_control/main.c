@@ -81,11 +81,11 @@ void TA1_0_IRQHandler(void)
 
     // printf("Reading distance ");
     distance_var = read_distance();
-    // printf("%f cm\n", distance_var);
+    printf("%f cm\n", distance_var);
 
     /* Call the ADC grading macro with the distance variable
      * Must be called right after reading the ADC and converting the raw data to distance */
-    MACRO_LAB5_ADC_EVENT(distance_var);
+    // MACRO_LAB5_ADC_EVENT(distance_var);
 
     /* Clear the Timer A1 Capture/Compare interrupt flag */
     Timer_A_clearCaptureCompareInterrupt(TIMER_A1_BASE, TIMER_A_CAPTURECOMPARE_REGISTER_0);

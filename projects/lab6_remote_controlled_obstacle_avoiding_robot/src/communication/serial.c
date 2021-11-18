@@ -8,15 +8,16 @@
 
 static eUSCI_UART_Config _uart_config;
 
-
 // If transmit interrupt flag is 0, there is still data in the shift register
-bool can_transmit_frame() {
+bool can_transmit_frame()
+{
     // return transmit interrupt flag (TXIFG) is 1
     // return ((UCA0IFG & 0x02) == 1);
     return true;
 }
 
-char read_uart_frame() {
+char read_uart_frame()
+{
     toggle_red_led(!is_red_led_on());
 
     // Read receive buffer register
@@ -26,11 +27,16 @@ char read_uart_frame() {
     return frame;
 }
 
-void transmit_frame(uint_fast8_t frame) {
+void transmit_frame(uint_fast8_t frame)
+{
     toggle_red_led(!is_red_led_on());
 
-    if(!can_transmit_frame()) {
-        while(!can_transmit_frame()) {
+    if (!can_transmit_frame())
+    {
+        printf("Can't transmit frame yet, waiting...");
+        while (!can_transmit_frame())
+        {
+            printf(".");
             toggle_red_led(!is_red_led_on());
         }
     }
@@ -39,16 +45,18 @@ void transmit_frame(uint_fast8_t frame) {
     toggle_red_led(false);
 }
 
-static void _configure_uart() {
+static void _configure_uart()
+{
     printf("Configuring UART communication.\n");
 
     _uart_config.selectClockSource = EUSCI_A_UART_CLOCKSOURCE_SMCLK;
 
-    // Set register values for baud rate selection 2MHz with Baud rate 9600bps
-    // https://software-dl.ti.com/msp430/msp430_public_sw/mcu/msp430/MSP430BaudRateConverter/index.html
-    _uart_config.clockPrescalar = 13;
-    _uart_config.firstModReg    = 0;
-    _uart_config.secondModReg   = 69;
+    // Set register values for baud rate selection 2MHz with Baud rate 9600bpsq
+    // Frequency is configured in main. From this frequency, the correct fractions are calculated to produce the
+    // desired baudrate. https://software-dl.ti.com/msp430/msp430_public_sw/mcu/msp430/MSP430BaudRateConverter/index.html
+    _uart_config.clockPrescalar = 19;
+    _uart_config.firstModReg = 8;
+    _uart_config.secondModReg = 0;
 
     _uart_config.parity = EUSCI_A_UART_NO_PARITY;
     _uart_config.msborLsbFirst = EUSCI_A_UART_LSB_FIRST;
@@ -56,7 +64,6 @@ static void _configure_uart() {
     _uart_config.uartMode = EUSCI_A_UART_MODE;
     _uart_config.overSampling = EUSCI_A_UART_OVERSAMPLING_BAUDRATE_GENERATION;
 }
-
 
 /*
  * 1. Set functionality of UART transmit and receive pins in PxSEL registers
@@ -70,7 +77,8 @@ static void _configure_uart() {
  * 4. Enable UART
  * 5. Enable UART interrupts
  */
- void initialize_uart() {
+void initialize_uart()
+{
     printf("Initialize UART serial communications\n");
 
     initialize_onboard_leds();
@@ -79,8 +87,7 @@ static void _configure_uart() {
     GPIO_setAsPeripheralModuleFunctionInputPin(
         GPIO_PORT_P1,
         GPIO_PIN2 | GPIO_PIN3,
-        GPIO_PRIMARY_MODULE_FUNCTION
-    );
+        GPIO_PRIMARY_MODULE_FUNCTION);
 
     _configure_uart();
 
@@ -93,4 +100,3 @@ static void _configure_uart() {
     Interrupt_enableInterrupt(INT_EUSCIA0);
     Interrupt_enableMaster();
 }
-
