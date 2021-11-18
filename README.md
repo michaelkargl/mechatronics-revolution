@@ -1,24 +1,26 @@
 # Mechatronics Revolution
 
-This repository will be the base of operations during the course 
+This repository will be the base of operations during the course
 
 ## [The Mechatronics Revolution](https://eu.mouser.com/new/texas-instruments/ti-mechatronics-revolution/#Text-2)
 
 Self-paced
-* Start Date: 04/17/2020
-* End Date: 03/26/2021
+
+- Start Date: 04/17/2020
+- End Date: 03/26/2021
 
 EdX Subject fields
-* Primary: Engineering
-* Secondary: Electronics
-* Secondary: Computer Science
+
+- Primary: Engineering
+- Secondary: Electronics
+- Secondary: Computer Science
 
 Prerequisites
-* Familiarity with basic circuits and circuit components
-* Familiarity with Programming in one of either C, MATLAB, or Python
+
+- Familiarity with basic circuits and circuit components
+- Familiarity with Programming in one of either C, MATLAB, or Python
 
 ### Training Modules
-
 
     Module 1: Overview of Microcontrollers
         Topic 1: What is Mechatronics?
@@ -113,15 +115,18 @@ Prerequisites
             Lesson 2: Line Following Robot: Finite State Machine
             Lesson 3: Line Following Robot: Software
 
-
 # Structure
 
 This repository is meant to be an umbrella project to group together labs and experiements.\
 See each of the [projects](./projects) for more details on each.
+
+# Grades
+
+These labs were meant to be graded through external tutors. The grading documents and grades can be
+found in the [grading](./grading) folder.
 
 # Demos
 
 ## Lab 1 - Getting started with Code Composer Studio and MSP432 LaunchPad
 
 ![](./projects/lab1_getting_started_with_ccs_and_msp432_launchpad/resources/images/demo.gif)
-
